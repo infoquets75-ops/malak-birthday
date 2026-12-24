@@ -56,13 +56,45 @@ function pageTwo(){card.replaceChildren();card.append(Object.assign(document.cre
 function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'));const gallery=document.createElement('div');gallery.className='gallery';['🌷','🎀','💗','🌸','✨','🦋'].forEach((x,i)=>{const d=document.createElement('div');d.className='photo';d.textContent=x;gallery.appendChild(d)});card.append(gallery,paragraph('دي أماكن صورنا الحلوة… نقدر نحط صورك الحقيقية هنا لما تبعتيها 📸','small'),button('شغّلي لحن المفاجأة 🎵',playMelody),button('لسه في سر أخير… 🤫',pageFour),button('ابدئي من الأول ↺',restart,'secondary'))}
 function restart(){stopMelody();location.reload()}
 
-const riddles=[
- {q:'حاجة بنشوفها في السما بالليل وبتنور؟',a:['نجمة','شمس','سحابة'],correct:'نجمة',letter:'ب'},
- {q:'إحساس جميل بيخلّي الواحد يهتم بغيره؟',a:['خوف','حب','ملل'],correct:'حب',letter:'ح'},
- {q:'حاجة حلوة على وشّك وبتفرّح اللي حواليكي؟',a:['دمعة','بسمة','زعل'],correct:'بسمة',letter:'ب'},
- {q:'حرف أول كلمة بنقولها لما نعبر عن مشاعرنا ليكي؟',a:['ك','م','س'],correct:'ك',letter:'ك'}
+
+const crossword=[
+ {q:'مساحة كبيرة من الميه، بنروح نصيف عندها؟',a:'بحر',pick:0},
+ {q:'إحساس جميل بيجمع الناس وبيخلّيهم يهتموا ببعض؟',a:'حب',pick:0},
+ {q:'عضو في جسم الإنسان بيدق طول الوقت؟',a:'قلب',pick:2},
+ {q:'صوت بنسمعه لما حد يكون مبسوط وبيهزر؟',a:'ضحك',pick:2}
 ];
-function pageFour(){stopMelody();card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('السر الأخير مستخبي هنا…'),paragraph('حلّي الأربع ألغاز، وخدي حرف مع كل إجابة صح. رتّبي الحروف عشان تعرفي الرسالة 💌'));const area=document.createElement('div');area.className='puzzle';const letters=[];riddles.forEach((r,i)=>{const box=document.createElement('div');box.className='clue';const q=document.createElement('strong');q.textContent=(i+1)+'. '+r.q;const choices=document.createElement('div');choices.className='choices';const result=document.createElement('p');result.className='small';result.textContent='';r.a.forEach(answer=>{const b=button(answer,()=>{if(answer===r.correct){if(!letters[i])letters[i]=r.letter;result.textContent='برافو! كسبتي حرف 💗';b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);showLetters()}else{result.textContent='مش دي… جرّبي تاني يا ملك 😉'}});choices.append(b)});box.append(q,choices,result);area.append(box)});const out=document.createElement('div');out.id='letters';out.innerHTML='<p class="small">الحروف اللي جمعتيها</p>';area.append(out);const finish=button('اكشفي الرسالة ❤️',()=>{if(letters.filter(Boolean).length!==4){alert('لسه فيه ألغاز محتاجة تتحل يا ملك 💕');return}card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('دي كانت المفاجأة اللي مستخبية في آخر اللعبة… أتمنى تكون رسمت ابتسامة على وشّك.'),paragraph('كل سنة وإنتِ أقرب للفرحة، وأجمل من كل الكلام 🌷'),button('عايزة أعيد اللعبة؟ ↺',pageFour,'secondary'),button('من الأول 🎀',restart,'secondary'))});card.append(area,finish,button('ارجعي للمفاجأة',pageThree,'secondary'));function showLetters(){const el=document.getElementById('letters');el.innerHTML='<p class="small">الحروف اللي جمعتيها</p>'+letters.map(x=>'<span class="letter">'+(x||'؟')+'</span>').join('')}}
+function pageFour(){
+ stopMelody();card.replaceChildren();
+ card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('الكلمات المتقاطعة لملك'),paragraph('حلّي الكلمات في المربعات. الحروف الوردية هتكوّن رسالة سرية في الآخر 💌'));
+ const area=document.createElement('div');area.className='puzzle';
+ const solved=[];
+ crossword.forEach((item,i)=>{
+  const box=document.createElement('div');box.className='clue';
+  const clue=document.createElement('strong');clue.textContent=(i+1)+'. '+item.q;
+  const row=document.createElement('div');row.style.display='flex';row.style.justifyContent='center';row.style.gap='5px';row.style.direction='rtl';row.style.margin='12px 0';
+  const cells=[];
+  [...item.a].forEach((ch,j)=>{
+   const inp=document.createElement('input');inp.maxLength=1;inp.inputMode='text';inp.autocomplete='off';inp.setAttribute('aria-label','حرف '+(j+1));
+   inp.style.cssText='width:42px;height:46px;text-align:center;border:2px solid '+(j===item.pick?'#ff9fbd':'#ffffff99')+';border-radius:10px;background:'+(j===item.pick?'#ffe1eb':'#ffffff22')+';color:#702849;font-size:23px;font-weight:bold;outline:none';
+   inp.dataset.answer=ch;inp.addEventListener('input',()=>{inp.value=inp.value.trim().slice(-1);if(inp.value&&cells[j+1])cells[j+1].focus();checkRow()});
+   cells.push(inp);row.append(inp);
+  });
+  const status=paragraph('اكتبي حروف الإجابة في المربعات','small');
+  function checkRow(){
+   const value=cells.map(x=>x.value).join('');
+   if(value===item.a){status.textContent='صح يا ملك! الحرف السري: '+item.a[item.pick]+' 💗';cells.forEach(x=>{x.disabled=true;x.style.background='#ffe1eb'});solved[i]=item.a[item.pick];showSecret()}
+   else {status.textContent=value.length===item.a.length?'مش دي، جرّبي تاني 😉':'اكتبي باقي الحروف';}
+  }
+  box.append(clue,row,status);area.append(box);
+ });
+ const secret=document.createElement('div');secret.id='letters';secret.style.margin='14px 0';
+ const reveal=button('اكشفي كلمة السر ❤️',()=>{
+  if(solved.filter(Boolean).length!==4){alert('لسه فيه كلمات محتاجة تتحل يا ملك 💕');return}
+  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('كل حرف وصلّك لرسالة واحدة… إنتِ تستاهلي كل الحب والفرحة دي.'),paragraph('دي كانت المفاجأة اللي مستخبية في آخر اللعبة 🌷'),button('إعادة الكلمات المتقاطعة ↺',pageFour,'secondary'),button('من الأول 🎀',restart,'secondary'));
+ });
+ function showSecret(){secret.innerHTML='<p class="small">الحروف السرية</p>'+crossword.map((x,i)=>'<span class="letter">'+(solved[i]||'؟')+'</span>').join('')}
+ showSecret();area.append(secret);card.append(area,reveal,button('ارجعي للمفاجأة',pageThree,'secondary'));
+}
 
 document.getElementById('openGift').addEventListener('click',pageTwo);
 </script>

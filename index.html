@@ -33,12 +33,10 @@ body {
   width: 100%;
   max-width: 500px;
   box-shadow: 0 0 25px #ffb6c1;
-  backdrop-filter: blur(8px);
 }
 
 h1 {
   color: #ffd6e0;
-  font-size: 30px;
 }
 
 p {
@@ -58,25 +56,16 @@ button {
   margin-top: 15px;
 }
 
-button:hover {
-  background: #ffd6e0;
-  transform: scale(1.05);
-}
-
 .heart {
   position: fixed;
   bottom: -30px;
   z-index: 1;
   pointer-events: none;
-  animation: float 7s linear infinite;
+  animation: float 7s linear forwards;
 }
 
 @keyframes float {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
+  to {
     transform: translateY(-110vh) rotate(360deg);
     opacity: 0;
   }
@@ -96,31 +85,45 @@ button:hover {
 <script>
 const card = document.getElementById("card");
 
-document.getElementById("openGift").addEventListener("click", nextPage);
+function addText(tag, content) {
+  const element = document.createElement(tag);
+  element.textContent = content;
+  card.appendChild(element);
+}
+
+function addButton(content, action) {
+  const button = document.createElement("button");
+  button.textContent = content;
+  button.addEventListener("click", action);
+  card.appendChild(button);
+}
 
 function nextPage() {
-  card.innerHTML = 
-    <h1>كل سنة وإنتِ طيبة يا ملك ❤️</h1>
-    <p>أتمنى أيامك كلها تكون فرحة، وضحكتك متغيبش أبدًا.</p>
-    <p>وجودك بيخلي للحاجات البسيطة معنى أجمل.</p>
-    <button id="lastGift">المفاجأة الأخيرة 🎂</button>
-  ;
+  card.replaceChildren();
 
-  document.getElementById("lastGift").addEventListener("click", thirdPage);
+  addText("h1", "كل سنة وإنتِ طيبة يا ملك ❤️");
+  addText("p", "أتمنى أيامك كلها تكون فرحة، وضحكتك متغيبش أبدًا.");
+  addText("p", "وجودك بيخلي للحاجات البسيطة معنى أجمل.");
+
+  addButton("المفاجأة الأخيرة 🎂", thirdPage);
 }
 
 function thirdPage() {
-  card.innerHTML = 
-    <h1>Happy Birthday Malak 💕</h1>
-    <p>أتمنى السنة الجديدة من عمرك تكون مليانة حب ونجاح وسعادة.</p>
-    <h2>إنتِ شخص جميل ومميز ❤️</h2>
-    <p>ودي مجرد بداية لمفاجآت كتير.</p>
-    <h1>🎂 🎁 💗</h1>
-  ;
+  card.replaceChildren();
+
+  addText("h1", "Happy Birthday Malak 💕");
+  addText("p", "أتمنى السنة الجديدة من عمرك تكون مليانة حب ونجاح وسعادة.");
+  addText("h2", "إنتِ شخص جميل ومميز ❤️");
+  addText("p", "ودي مجرد بداية لمفاجآت كتير.");
+  addText("h1", "🎂 🎁 💗");
 }
+
+document.getElementById("openGift")
+  .addEventListener("click", nextPage);
 
 function createHeart() {
   const heart = document.createElement("div");
+
   heart.className = "heart";
   heart.textContent = "❤️";
   heart.style.left = Math.random() * 100 + "vw";
@@ -129,12 +132,13 @@ function createHeart() {
 
   document.body.appendChild(heart);
 
-  setTimeout(() => {
+  setTimeout(function() {
     heart.remove();
   }, 10000);
 }
 
 setInterval(createHeart, 500);
+
 </script>
 
 </body>

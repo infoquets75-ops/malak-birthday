@@ -44,14 +44,49 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 </main>
 <script>
 const card=document.getElementById('card');
-let musicOn=false, audioCtx=null, melodyTimer=null;
+let musicOn=false, audioCtx=null, melodyTimer=null, melodyIndex=0;
+const musicControl=document.createElement('button');musicControl.id='musicBtn';musicControl.className='secondary';musicControl.textContent='🎵 شغّلي الموسيقى';musicControl.style.cssText='position:fixed;z-index:10;bottom:12px;left:12px;margin:0;padding:10px 15px;font-size:14px;display:none';document.body.appendChild(musicControl);
+musicControl.addEventListener('click',playMelody);
 function button(label,fn,cls=''){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',fn);return b}
 function paragraph(txt,cls=''){const p=document.createElement('p');p.textContent=txt;if(cls)p.className=cls;return p}
 function heading(txt){const h=document.createElement('h1');h.textContent=txt;return h}
 function heart(){const e=document.createElement('span');e.className='heart';e.textContent=['💗','💕','💖','❤️','✨'][Math.floor(Math.random()*5)];e.style.left=Math.random()*100+'%';e.style.fontSize=(16+Math.random()*22)+'px';e.style.animationDuration=(6+Math.random()*6)+'s';document.getElementById('hearts').appendChild(e);setTimeout(()=>e.remove(),12500)}
 setInterval(heart,420);
-function playMelody(){if(musicOn){stopMelody();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('المتصفح مش بيدعم تشغيل اللحن');return}audioCtx=new AC();musicOn=true;const notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,587.33,659.25,523.25];let i=0;function note(){if(!musicOn||!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[i%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.38);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.4);i++}note();melodyTimer=setInterval(note,430);document.getElementById('musicBtn').textContent='إيقاف الموسيقى 🔇'}
-function stopMelody(){musicOn=false;if(melodyTimer)clearInterval(melodyTimer);if(audioCtx){audioCtx.close();audioCtx=null}const b=document.getElementById('musicBtn');if(b)b.textContent='شغّلي لحن المفاجأة 🎵'}
+function playMelody(){
+ if(musicOn){stopMelody();return}
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){alert('المتصفح مش بيدعم تشغيل الموسيقى');return}
+ if(!audioCtx)audioCtx=new AC();
+ audioCtx.resume();musicOn=true;musicControl.style.display='block';musicControl.textContent='إيقاف الموسيقى 🔇';
+ // لحن أصلي هادئ: بيانو ناعم مع تتابع أكورديات دافئ، ويتكرر بسلاسة.
+ const progression=[
+  {chord:[261.63,329.63,392.00],melody:[523.25,659.25,783.99,659.25]},
+  {chord:[220.00,261.63,329.63],melody:[493.88,587.33,659.25,587.33]},
+  {chord:[174.61,220.00,261.63],melody:[440.00,523.25,659.25,523.25]},
+  {chord:[196.00,246.94,293.66],melody:[493.88,587.33,698.46,587.33]}
+ ];
+ function tone(freq,start,duration,volume,type='sine'){
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+  osc.type=type;osc.frequency.setValueAtTime(freq,start);filter.type='lowpass';filter.frequency.value=1800;
+  gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(volume,start+.45);gain.gain.setTargetAtTime(.0001,start+duration*.65,.45);
+  osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(start);osc.stop(start+duration);
+ }
+ function phrase(){
+  if(!musicOn||!audioCtx)return;
+  const now=audioCtx.currentTime+.08,bar=progression[melodyIndex%progression.length];
+  bar.chord.forEach((f,i)=>tone(f/2,now,7.2,.025,'triangle'));
+  bar.chord.forEach((f,i)=>tone(f,now+i*.035,6.8,.018,'sine'));
+  bar.melody.forEach((f,i)=>tone(f,now+i*1.05,1.55,.045,'sine'));
+  tone(bar.chord[0]*2,now+3.1,2.1,.012,'sine');
+  melodyIndex++;
+ }
+ phrase();melodyTimer=setInterval(phrase,4200);
+}
+function stopMelody(){
+ musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;
+ if(audioCtx){audioCtx.close();audioCtx=null}
+ musicControl.textContent='🎵 شغّلي الموسيقى';
+}
 function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}
 function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'));const gallery=document.createElement('div');gallery.className='gallery';['🌷','🎀','💗','🌸','✨','🦋'].forEach((x,i)=>{const d=document.createElement('div');d.className='photo';d.textContent=x;gallery.appendChild(d)});card.append(gallery,paragraph('دي أماكن صورنا الحلوة… نقدر نحط صورك الحقيقية هنا لما تبعتيها 📸','small'),button('شغّلي لحن المفاجأة 🎵',playMelody),button('لسه في سر أخير… 🤫',pageFour),button('ابدئي من الأول ↺',restart,'secondary'))}
 function restart(){stopMelody();location.reload()}
@@ -64,7 +99,7 @@ const crossword=[
  {q:'صوت بنسمعه لما حد يكون مبسوط وبيهزر؟',a:'ضحك',pick:2}
 ];
 function pageFour(){
- stopMelody();card.replaceChildren();
+ card.replaceChildren();
  card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('الكلمات المتقاطعة لملك'),paragraph('حلّي الكلمات في المربعات. الحروف الوردية هتكوّن رسالة سرية في الآخر 💌'));
  const area=document.createElement('div');area.className='puzzle';
  const solved=[];
@@ -96,7 +131,7 @@ function pageFour(){
  showSecret();area.append(secret);card.append(area,reveal,button('ارجعي للمفاجأة',pageThree,'secondary'));
 }
 
-document.getElementById('openGift').addEventListener('click',pageTwo);
+document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)playMelody();pageTwo()});
 </script>
 </body>
 </html>

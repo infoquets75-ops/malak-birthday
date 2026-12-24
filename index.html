@@ -3,143 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>عيد ميلاد ملك ❤️</title>
-
+<meta name="theme-color" content="#8d315d">
+<title>مفاجأة ملك ❤️</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #5b0f28, #e88aa8);
-  color: white;
-  text-align: center;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  padding: 20px;
-}
-
-.card {
-  position: relative;
-  z-index: 2;
-  background: rgba(255,255,255,0.15);
-  padding: 30px 22px;
-  border-radius: 25px;
-  width: 100%;
-  max-width: 500px;
-  box-shadow: 0 0 25px #ffb6c1;
-}
-
-h1 {
-  color: #ffd6e0;
-}
-
-p {
-  font-size: 18px;
-  line-height: 1.8;
-}
-
-button {
-  background: #ffb6c1;
-  color: #5b0f28;
-  border: none;
-  padding: 15px 25px;
-  border-radius: 30px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-.heart {
-  position: fixed;
-  bottom: -30px;
-  z-index: 1;
-  pointer-events: none;
-  animation: float 7s linear forwards;
-}
-
-@keyframes float {
-  to {
-    transform: translateY(-110vh) rotate(360deg);
-    opacity: 0;
-  }
-}
+:root{--pink:#ffd1df;--rose:#ff7eaa;--wine:#6b2348;--cream:#fff8fb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;overflow-x:hidden;color:#fff;font-family:Tahoma,Arial,sans-serif;text-align:center;background:radial-gradient(circle at 15% 15%,#bd648d 0,transparent 35%),radial-gradient(circle at 85% 85%,#57203f 0,transparent 40%),linear-gradient(135deg,#35152e,#8d315d 55%,#d66d91)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:28px 28px}
+.card{position:relative;z-index:2;width:min(100%,560px);padding:clamp(24px,6vw,42px) clamp(18px,5vw,34px);border:1px solid #ffffff55;border-radius:30px;background:#ffffff19;box-shadow:0 22px 70px #1c071b66;backdrop-filter:blur(12px);animation:appear .7s ease both}
+h1{margin:8px 0 18px;color:#ffe1eb;font-size:clamp(27px,6vw,39px);text-shadow:0 3px 20px #ff9fca66}
+p{font-size:clamp(16px,3.8vw,19px);line-height:2;margin:12px 0;color:#fff8fb}
+.small{font-size:14px;color:#ffdfeb}
+button{border:0;border-radius:999px;padding:14px 24px;margin:12px 6px 0;background:linear-gradient(135deg,#ffe2ec,#ff9fbd);color:#702849;font-size:17px;font-weight:700;box-shadow:0 8px 24px #260b2444;cursor:pointer;transition:transform .2s,filter .2s}
+button:active{transform:scale(.96)}
+button:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff66}
+.big-heart{font-size:68px;display:block;filter:drop-shadow(0 8px 18px #ffb2d5)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.photo{aspect-ratio:1;border-radius:18px;border:1px solid #ffffff88;background:linear-gradient(145deg,#ffd7e5aa,#9e416e99);display:grid;place-items:center;font-size:34px;box-shadow:inset 0 0 25px #ffffff20}
+.photo span{font-size:12px;display:block;margin-top:4px;color:#fff}
+.badge{display:inline-block;margin:4px;padding:7px 12px;border-radius:30px;background:#ffffff20;color:#ffe1eb;font-size:13px}
+.hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.heart{position:absolute;bottom:-40px;animation:float linear forwards;opacity:.8}
+@keyframes float{to{transform:translateY(-115vh) rotate(35deg);opacity:0}}
+@keyframes appear{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:380px){.gallery{gap:6px}.photo{border-radius:12px}}
 </style>
 </head>
-
 <body>
-
-<div class="card" id="card">
+<div class="hearts" id="hearts"></div>
+<main class="card" id="card" aria-live="polite">
+  <span class="big-heart">💗</span>
+  <div class="badge">في حاجة حلوة مستنياكي</div>
   <h1>أهلًا يا ملك ❤️</h1>
-  <p>النهارده مش يوم عادي، النهارده يوم ميلاد حد مميز جدًا.</p>
-  <p>حضرتلك مفاجأة صغيرة من قلبي 💗</p>
-  <button id="openGift">افتحي المفاجأة 🎁</button>
-</div>
-
+  <p>النهارده يوم مميز… عشان هو يوم ميلاد إنسانة مميزة جدًا.</p>
+  <p>حضّرتلك مفاجأة صغيرة، وكل اللي عليكي تدوسي على الزرار ده 🎁</p>
+  <button id="openGift">افتحي المفاجأة 🎀</button>
+  <p class="small">من قلب حد بيتمنالك كل الخير 💕</p>
+</main>
 <script>
-const card = document.getElementById("card");
-
-function addText(tag, content) {
-  const element = document.createElement(tag);
-  element.textContent = content;
-  card.appendChild(element);
-}
-
-function addButton(content, action) {
-  const button = document.createElement("button");
-  button.textContent = content;
-  button.addEventListener("click", action);
-  card.appendChild(button);
-}
-
-function nextPage() {
-  card.replaceChildren();
-
-  addText("h1", "كل سنة وإنتِ طيبة يا ملك ❤️");
-  addText("p", "أتمنى أيامك كلها تكون فرحة، وضحكتك متغيبش أبدًا.");
-  addText("p", "وجودك بيخلي للحاجات البسيطة معنى أجمل.");
-
-  addButton("المفاجأة الأخيرة 🎂", thirdPage);
-}
-
-function thirdPage() {
-  card.replaceChildren();
-
-  addText("h1", "Happy Birthday Malak 💕");
-  addText("p", "أتمنى السنة الجديدة من عمرك تكون مليانة حب ونجاح وسعادة.");
-  addText("h2", "إنتِ شخص جميل ومميز ❤️");
-  addText("p", "ودي مجرد بداية لمفاجآت كتير.");
-  addText("h1", "🎂 🎁 💗");
-}
-
-document.getElementById("openGift")
-  .addEventListener("click", nextPage);
-
-function createHeart() {
-  const heart = document.createElement("div");
-
-  heart.className = "heart";
-  heart.textContent = "❤️";
-  heart.style.left = Math.random() * 100 + "vw";
-  heart.style.fontSize = (18 + Math.random() * 18) + "px";
-  heart.style.animationDuration = (5 + Math.random() * 5) + "s";
-
-  document.body.appendChild(heart);
-
-  setTimeout(function() {
-    heart.remove();
-  }, 10000);
-}
-
-setInterval(createHeart, 500);
-
+const card=document.getElementById('card');
+let musicOn=false, audioCtx=null, melodyTimer=null;
+function button(label,fn,cls=''){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',fn);return b}
+function paragraph(txt,cls=''){const p=document.createElement('p');p.textContent=txt;if(cls)p.className=cls;return p}
+function heading(txt){const h=document.createElement('h1');h.textContent=txt;return h}
+function heart(){const e=document.createElement('span');e.className='heart';e.textContent=['💗','💕','💖','❤️','✨'][Math.floor(Math.random()*5)];e.style.left=Math.random()*100+'%';e.style.fontSize=(16+Math.random()*22)+'px';e.style.animationDuration=(6+Math.random()*6)+'s';document.getElementById('hearts').appendChild(e);setTimeout(()=>e.remove(),12500)}
+setInterval(heart,420);
+function playMelody(){if(musicOn){stopMelody();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('المتصفح مش بيدعم تشغيل اللحن');return}audioCtx=new AC();musicOn=true;const notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,587.33,659.25,523.25];let i=0;function note(){if(!musicOn||!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[i%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.38);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.4);i++}note();melodyTimer=setInterval(note,430);document.getElementById('musicBtn').textContent='إيقاف الموسيقى 🔇'}
+function stopMelody(){musicOn=false;if(melodyTimer)clearInterval(melodyTimer);if(audioCtx){audioCtx.close();audioCtx=null}const b=document.getElementById('musicBtn');if(b)b.textContent='شغّلي لحن المفاجأة 🎵'}
+function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}
+function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'));const gallery=document.createElement('div');gallery.className='gallery';['🌷','🎀','💗','🌸','✨','🦋'].forEach((x,i)=>{const d=document.createElement('div');d.className='photo';d.textContent=x;gallery.appendChild(d)});card.append(gallery,paragraph('دي أماكن صورنا الحلوة… نقدر نحط صورك الحقيقية هنا لما تبعتيها 📸','small'),button('شغّلي لحن المفاجأة 🎵',playMelody),button('ابدئي من الأول ↺',restart,'secondary'))}
+function restart(){stopMelody();location.reload()}
+document.getElementById('openGift').addEventListener('click',pageTwo);
 </script>
-
 </body>
 </html>

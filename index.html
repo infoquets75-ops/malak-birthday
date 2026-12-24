@@ -58,29 +58,44 @@ function playMelody(){
  if(!AC){alert('المتصفح مش بيدعم تشغيل الموسيقى');return}
  if(!audioCtx)audioCtx=new AC();
  audioCtx.resume();musicOn=true;musicControl.style.display='block';musicControl.textContent='إيقاف الموسيقى 🔇';
- // لحن أصلي هادئ: بيانو ناعم مع تتابع أكورديات دافئ، ويتكرر بسلاسة.
- const progression=[
-  {chord:[261.63,329.63,392.00],melody:[523.25,659.25,783.99,659.25]},
-  {chord:[220.00,261.63,329.63],melody:[493.88,587.33,659.25,587.33]},
-  {chord:[174.61,220.00,261.63],melody:[440.00,523.25,659.25,523.25]},
-  {chord:[196.00,246.94,293.66],melody:[493.88,587.33,698.46,587.33]}
+ // لحن رومانسي أصلي بطبقات ناعمة: باد دافئ، بيز هادي، نغمات بيانو وجرس خفيف.
+ const master=audioCtx.createGain();master.gain.value=.72;
+ const delay=audioCtx.createDelay(1.2),feedback=audioCtx.createGain(),wet=audioCtx.createGain();
+ delay.delayTime.value=.34;feedback.gain.value=.19;wet.gain.value=.16;
+ const dry=audioCtx.createGain();dry.gain.value=.88;
+ const comp=audioCtx.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=3;
+ master.connect(dry);dry.connect(comp);master.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(comp);comp.connect(audioCtx.destination);
+ const chords=[
+  {root:130.81,notes:[261.63,329.63,392.00,493.88],mel:[523.25,659.25,783.99,659.25,587.33,659.25,523.25,392.00]},
+  {root:98.00,notes:[196.00,246.94,293.66,392.00],mel:[493.88,587.33,659.25,587.33,523.25,587.33,493.88,392.00]},
+  {root:110.00,notes:[220.00,261.63,329.63,440.00],mel:[440.00,523.25,659.25,783.99,659.25,587.33,523.25,440.00]},
+  {root:87.31,notes:[174.61,220.00,261.63,349.23],mel:[392.00,440.00,523.25,587.33,523.25,440.00,392.00,349.23]}
  ];
- function tone(freq,start,duration,volume,type='sine'){
+ function voice(freq,start,duration,volume,wave='sine',attack=.3,release=.8,detune=0){
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
-  osc.type=type;osc.frequency.setValueAtTime(freq,start);filter.type='lowpass';filter.frequency.value=1800;
-  gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(volume,start+.45);gain.gain.setTargetAtTime(.0001,start+duration*.65,.45);
-  osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(start);osc.stop(start+duration);
+  osc.type=wave;osc.frequency.setValueAtTime(freq,start);osc.detune.value=detune;
+  filter.type='lowpass';filter.frequency.setValueAtTime(wave==='triangle'?1250:2600,start);filter.Q.value=.5;
+  gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(volume,start+attack);
+  gain.gain.setValueAtTime(volume,start+Math.max(attack,duration-release));
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+duration+.03);
  }
  function phrase(){
   if(!musicOn||!audioCtx)return;
-  const now=audioCtx.currentTime+.08,bar=progression[melodyIndex%progression.length];
-  bar.chord.forEach((f,i)=>tone(f/2,now,7.2,.025,'triangle'));
-  bar.chord.forEach((f,i)=>tone(f,now+i*.035,6.8,.018,'sine'));
-  bar.melody.forEach((f,i)=>tone(f,now+i*1.05,1.55,.045,'sine'));
-  tone(bar.chord[0]*2,now+3.1,2.1,.012,'sine');
+  const base=audioCtx.currentTime+.12;
+  chords.forEach((bar,b)=>{
+   const t=base+b*4;
+   // طبقة وترية طويلة مع نغمة مزدوجة خفيفة
+   bar.notes.forEach((f,i)=>{voice(f,t,4.25,.012,'sine',1.0,1.2);voice(f*2,t+.08,3.9,.004,'triangle',.8,1.1,(i%2?5:-5))});
+   // بيز دافئ ونبضات أربيجيو هادية
+   voice(bar.root,t,3.7,.035,'triangle',.35,1.0);
+   [0,2,1,2].forEach((n,k)=>voice(bar.notes[n]*2,t+k*.92,1.25,.016,'sine',.08,.65));
+   // لحن رئيسي رقيق يشبه صوت البيانو
+   bar.mel.forEach((f,k)=>{const at=t+k*.48;voice(f,at,1.05,.038,'sine',.025,.78);voice(f*2,at+.015,.62,.006,'triangle',.015,.5,4)});
+  });
   melodyIndex++;
  }
- phrase();melodyTimer=setInterval(phrase,4200);
+ phrase();melodyTimer=setInterval(phrase,16000);
 }
 function stopMelody(){
  musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;

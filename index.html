@@ -218,7 +218,51 @@ function showLoveLetter(){
  replyPanel.style.cssText='display:block;width:100%;margin:24px 0 18px;padding:18px 14px;border:2px solid #ffd1df;border-radius:22px;background:#fff1f7;color:#702849;box-shadow:0 8px 28px #260b2433;scroll-margin:20px';
  replyTitle.style.color='#8d315d';replyTitle.style.fontSize='clamp(22px,5vw,30px)';
  replyHelp.style.color='#8d315d';replyStatus.style.color='#8d315d';
- replyPanel.append(replyTitle,replyHelp,replyBox,sendReply,replyStatus);
+
+ const voiceTitle=heading('أو ابعتيلي رسالة صوتية 🎙️');
+ voiceTitle.style.color='#8d315d';voiceTitle.style.fontSize='clamp(21px,5vw,27px)';
+ const voiceStatus=paragraph('سجّلي صوتك، اسمعيه، وبعدها اضغطي إرسال عشان يتحفظ.','small');
+ voiceStatus.style.color='#8d315d';
+ const voicePreview=document.createElement('audio');voicePreview.controls=true;voicePreview.style.cssText='display:none;width:100%;margin:10px 0';
+ let voiceBlob=null,voiceMime='audio/webm';
+ let recorder=null,voiceChunks=[],recordLimit=null;
+ const voiceRow=document.createElement('div');voiceRow.style.cssText='display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:nowrap;width:100%';
+ const recordVoice=button('🎙️ ابدئي التسجيل',async()=>{
+  if(recorder&&recorder.state==='recording'){recorder.stop();recordVoice.textContent='🎙️ تسجيل تاني';return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){voiceStatus.textContent='المتصفح ده مش بيدعم التسجيل. افتحي الموقع من Chrome أو Safari محدث.';return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   voiceChunks=[];voiceBlob=null;voicePreview.style.display='none';
+   recorder=new MediaRecorder(stream);voiceMime=recorder.mimeType||'audio/webm';
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
+   recorder.onstop=()=>{
+    voiceBlob=new Blob(voiceChunks,{type:voiceMime});
+    stream.getTracks().forEach(track=>track.stop());
+    voicePreview.src=URL.createObjectURL(voiceBlob);voicePreview.style.display='block';
+    voiceStatus.textContent='التسجيل جاهز ❤️ اسمعيه، وبعدها اضغطي إرسال.';
+    recordVoice.textContent='🎙️ تسجيل تاني';
+   };
+   recorder.start();recordVoice.textContent='⏹️ إيقاف التسجيل';
+   voiceStatus.textContent='جاري التسجيل… الحد الأقصى ٢٠ ثانية.';
+   recordLimit=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000);
+  }catch(err){voiceStatus.textContent='محتاجين تسمحي للموقع باستخدام الميكروفون عشان تسجلي.';}
+ });
+ const sendVoice=button('إرسال التسجيل 💌',async()=>{
+  if(!voiceBlob){voiceStatus.textContent='سجّلي رسالة الأول، وبعدها اضغطي إرسال ❤️';return;}
+  if(!window.saveMalakVoice){voiceStatus.textContent='خاصية حفظ التسجيل مش جاهزة حاليًا.';return;}
+  sendVoice.disabled=true;sendVoice.textContent='جاري الحفظ…';
+  try{
+   const reader=new FileReader();
+   const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(voiceBlob)});
+   await window.saveMalakVoice(dataUrl,voiceMime);
+   voiceStatus.textContent='وصل تسجيلك واتحفظ بنجاح ❤️';
+   sendVoice.textContent='تم حفظ التسجيل ✓';recordVoice.disabled=true;
+  }catch(err){voiceStatus.textContent='ماقدرناش نحفظ التسجيل. راجعي اتصال الإنترنت وحاولي تاني.';sendVoice.disabled=false;sendVoice.textContent='إعادة الإرسال 💌';}
+ });
+ recordVoice.style.cssText='flex:1;min-width:0;padding:12px 8px;font-size:14px;margin:8px 0';
+ sendVoice.style.cssText='flex:1;min-width:0;padding:12px 8px;font-size:14px;margin:8px 0';
+ voiceRow.append(recordVoice,sendVoice);
+ replyPanel.append(replyTitle,replyHelp,replyBox,sendReply,replyStatus,voiceTitle,voiceRow,voicePreview,voiceStatus);
  card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyPanel,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
 
 }
@@ -350,6 +394,13 @@ window.saveMalakReply=async function(){
   status.textContent='الإرسال متوقف بسبب إعدادات صلاحيات قاعدة البيانات. الرسالة لم تُحفظ؛ برجاء المحاولة لاحقاً.';
   send.disabled=false;send.textContent='حاولي الإرسال تاني 💌';
  }
+};
+window.saveMalakVoice=async function(audioData,mimeType){
+ if(typeof audioData!=='string'||!audioData.startsWith('data:audio/'))throw new Error('Invalid audio');
+ if(audioData.length>900000)throw new Error('Recording is too large');
+ await addDoc(collection(db,'malakReplies'),{
+  kind:'voice',audioData,mimeType:mimeType||'audio/webm',createdAt:serverTimestamp()
+ });
 };
 </script>
 

@@ -116,7 +116,7 @@ photos.forEach((src,i)=>{
  const d=document.createElement('div');d.className='photo';
  const img=document.createElement('img');img.className='gallery-photo';img.src=src;img.alt='ذكرى جميلة لملك';img.loading='lazy';
  img.addEventListener('click',()=>{enlarged.src=src;lightbox.classList.add('open')});
- img.onerror=()=>{d.textContent='💗';d.title='تعذر تحميل الصورة'};
+ img.onerror=()=>{d.replaceChildren();const fallback=document.createElement('div');fallback.innerHTML=['🌷','✨','💐','❤️'][i]+'<span class="slot-label">الصورة '+(i+1)+'</span>';d.append(fallback)};
  d.append(img);gallery.appendChild(d);
 });
 card.append(gallery,paragraph('نفسي الصور دي تبقى بداية حكاية مليانة لحظات حلوة… ولسه أجمل صورنا وذكرياتنا قدامنا بإذن الله ❤️','small'),button('شغّلي لحن المفاجأة 🎵',playMelody),button('لسه في سر أخير… 🤫',pageFour),button('ابدئي من الأول ↺',restart,'secondary'))}

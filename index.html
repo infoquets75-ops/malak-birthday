@@ -72,10 +72,11 @@ function playMelody(){
  const comp=audioCtx.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=3;
  master.connect(dry);dry.connect(comp);master.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(comp);comp.connect(audioCtx.destination);
  const chords=[
-  {root:130.81,notes:[261.63,329.63,392.00,493.88],mel:[523.25,659.25,783.99,659.25,587.33,659.25,523.25,392.00]},
-  {root:98.00,notes:[196.00,246.94,293.66,392.00],mel:[493.88,587.33,659.25,587.33,523.25,587.33,493.88,392.00]},
-  {root:110.00,notes:[220.00,261.63,329.63,440.00],mel:[440.00,523.25,659.25,783.99,659.25,587.33,523.25,440.00]},
-  {root:87.31,notes:[174.61,220.00,261.63,349.23],mel:[392.00,440.00,523.25,587.33,523.25,440.00,392.00,349.23]}
+  // لحن أصلي هادئ: تتابع دافئ ببيانو ناعم ولمسات وترية
+  {root:73.42,notes:[293.66,369.99,440.00,554.37],mel:[587.33,659.25,739.99,659.25,587.33,493.88,554.37,493.88]},
+  {root:110.00,notes:[246.94,293.66,369.99,440.00],mel:[493.88,554.37,587.33,659.25,587.33,554.37,493.88,440.00]},
+  {root:98.00,notes:[196.00,246.94,293.66,392.00],mel:[493.88,587.33,659.25,587.33,554.37,493.88,440.00,392.00]},
+  {root:110.00,notes:[220.00,277.18,329.63,440.00],mel:[440.00,493.88,554.37,659.25,587.33,554.37,493.88,440.00]}
  ];
  function voice(freq,start,duration,volume,wave='sine',attack=.3,release=.8,detune=0){
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
@@ -90,18 +91,18 @@ function playMelody(){
   if(!musicOn||!audioCtx)return;
   const base=audioCtx.currentTime+.12;
   chords.forEach((bar,b)=>{
-   const t=base+b*4;
-   // طبقة وترية طويلة مع نغمة مزدوجة خفيفة
-   bar.notes.forEach((f,i)=>{voice(f,t,4.25,.012,'sine',1.0,1.2);voice(f*2,t+.08,3.9,.004,'triangle',.8,1.1,(i%2?5:-5))});
-   // بيز دافئ ونبضات أربيجيو هادية
-   voice(bar.root,t,3.7,.035,'triangle',.35,1.0);
-   [0,2,1,2].forEach((n,k)=>voice(bar.notes[n]*2,t+k*.92,1.25,.016,'sine',.08,.65));
-   // لحن رئيسي رقيق يشبه صوت البيانو
-   bar.mel.forEach((f,k)=>{const at=t+k*.48;voice(f,at,1.05,.038,'sine',.025,.78);voice(f*2,at+.015,.62,.006,'triangle',.015,.5,4)});
+   const t=base+b*4.4;
+   // وتر دافئ ممتد مع طبقة هوائية خفيفة
+   bar.notes.forEach((f,i)=>{voice(f,t,4.7,.010,'sine',1.1,1.3);voice(f*2,t+.10,4.1,.0035,'triangle',.9,1.2,(i%2?4:-4))});
+   voice(bar.root,t,4.0,.026,'triangle',.45,1.1);
+   // أربيجيو هادئ بدل الإيقاع الصاخب
+   [0,2,1,3,2,1].forEach((n,k)=>voice(bar.notes[n]*2,t+k*.72,1.05,.012,'sine',.04,.72));
+   // جملة لحنية أصلية بنبض أبطأ وصوت قريب من البيانو
+   bar.mel.forEach((f,k)=>{const at=t+k*.55;voice(f,at,.95,.032,'sine',.018,.76);voice(f*2,at+.012,.52,.0045,'triangle',.012,.42,3)});
   });
   melodyIndex++;
  }
- phrase();melodyTimer=setInterval(phrase,16000);
+ phrase();melodyTimer=setInterval(phrase,17600);
 }
 function stopMelody(){
  musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;

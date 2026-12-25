@@ -262,24 +262,30 @@ function showLoveLetter(){
  });
  const sendVoice=button('إرسال التسجيل 💌',async()=>{
   if(!voiceBlob){voiceStatus.textContent='اعملي تسجيل الأول، وبعدها اضغطي إرسال.';return;}
-  const extension=(voiceMime||'audio/webm').includes('mp4')?'m4a':'webm';
-  const audioFile=new File([voiceBlob],'Malak-voice.'+extension,{type:voiceMime||'audio/webm'});
+  const mime=voiceMime||'audio/webm';
+  const extension=mime.includes('mp4')?'m4a':'webm';
+  const audioFile=new File([voiceBlob],'Malak-voice.'+extension,{type:mime,lastModified:Date.now()});
   try{
-   if(navigator.canShare&&navigator.canShare({files:[audioFile]})&&navigator.share){
-    await navigator.share({files:[audioFile],title:'تسجيل صوتي من ملك',text:'تسجيل صوتي من ملك ❤️'});
-    voiceStatus.textContent='اختاري واتساب ثم محادثة صاحب الموقع لإرسال التسجيل ❤️';
+   const fileShareAllowed=!!navigator.share&&(!navigator.canShare||navigator.canShare({files:[audioFile]}));
+   if(fileShareAllowed){
+    await navigator.share({files:[audioFile]});
+    voiceStatus.textContent='لو ظهرت قائمة المشاركة، اختاري WhatsApp ثم محادثة صاحب الموقع واضغطي إرسال. ❤️';
     sendVoice.textContent='تم فتح المشاركة ✓';
-    recordVoice.disabled=true;
    }else{
-    const downloadUrl=URL.createObjectURL(audioFile);
-    const link=document.createElement('a');link.href=downloadUrl;link.download=audioFile.name;link.click();
-    setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
-    window.open('https://wa.me/201132885671?text='+encodeURIComponent('ده التسجيل الصوتي من ملك ❤️'),'_blank','noopener');
-    voiceStatus.textContent='اتحفظ التسجيل على جهازك. افتحي واتساب وأرفقي ملف Malak-voice لإرساله ❤️';
+    throw new Error('FILE_SHARE_UNAVAILABLE');
    }
   }catch(err){
-   if(err?.name==='AbortError'){voiceStatus.textContent='تم إلغاء المشاركة. تقدري تجربي تاني.';}
-   else{console.error(err);voiceStatus.textContent='تعذرت المشاركة. جرّبي مرة تانية أو نزّلي التسجيل.';}
+   if(err?.name==='AbortError'){
+    voiceStatus.textContent='المشاركة اتلغت. اضغطي إرسال التسجيل وجربي تاني.';
+    return;
+   }
+   console.warn('File sharing unavailable; using download fallback.',err);
+   const downloadUrl=URL.createObjectURL(audioFile);
+   const link=document.createElement('a');link.href=downloadUrl;link.download=audioFile.name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(downloadUrl),120000);
+   voiceStatus.textContent='نزّلنا ملف التسجيل باسم Malak-voice.'+extension+' على جهازك. افتحي واتساب وأرفقي الملف بنفسك في المحادثة ثم اضغطي إرسال.';
+   sendVoice.textContent='إعادة تنزيل التسجيل ⬇️';
+   window.location.href='https://wa.me/201132885671?text='+encodeURIComponent('ده التسجيل الصوتي من ملك ❤️ (مرفق ملف Malak-voice)');
   }
  });
  recordVoice.style.cssText='flex:1;min-width:0;padding:13px 8px;font-size:15px;margin:8px 0;background:#ffe2ec;color:#702849';

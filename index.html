@@ -91,19 +91,27 @@ function playMelody(){
  }
  function phrase(){
   if(!musicOn||!audioCtx)return;
-  const t=audioCtx.currentTime+.15;
-  chords.forEach((ch,b)=>{
-   const at=t+b*4.8;
-   ch.forEach((f,j)=>note(f,at+j*.035,3.2,.012,'sine'));
-   note(ch[0]/2,at,3.2,.018,'sine');
-   melody[b].forEach((f,k)=>{
-    const when=at+k*.58;
-    note(f,when,.78,.026,'triangle');
-    if(k===0||k===4)note(f*2,when+.03,.48,.006,'sine');
-   });
+  const t=audioCtx.currentTime+.12;
+  // Happy Birthday melody, played clearly as a bright bell-like piano.
+  const notes=[
+   [392.00,.42],[392.00,.42],[440.00,.84],[392.00,.84],[523.25,.84],[493.88,1.05],
+   [392.00,.42],[392.00,.42],[440.00,.84],[392.00,.84],[587.33,.84],[523.25,1.05],
+   [392.00,.42],[392.00,.42],[783.99,.84],[659.25,.84],[523.25,.84],[493.88,.84],[440.00,1.05],
+   [698.46,.42],[698.46,.42],[659.25,.84],[523.25,.84],[587.33,.84],[523.25,1.2]
+  ];
+  let cursor=0;
+  notes.forEach(([freq,duration],i)=>{
+   note(freq,t+cursor,duration*.82,.11,'sine');
+   note(freq*2,t+cursor,.18,.018,'triangle');
+   cursor+=duration;
+  });
+  // Gentle chord underlay, kept quiet so the birthday tune stays unmistakable.
+  const pad=audioCtx.createGain();pad.gain.setValueAtTime(.0001,t);pad.gain.linearRampToValueAtTime(.018,t+.25);pad.gain.setTargetAtTime(.0001,t+cursor-.2,.25);pad.connect(audioCtx.destination);
+  [261.63,329.63,392.00].forEach(freq=>{
+   const osc=audioCtx.createOscillator();osc.type='sine';osc.frequency.value=freq;osc.connect(pad);osc.start(t);osc.stop(t+cursor+.2);
   });
  }
- phrase();melodyTimer=setInterval(phrase,13600);
+ phrase();melodyTimer=setInterval(phrase,19600);
 }
 function stopMelody(){
  musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;

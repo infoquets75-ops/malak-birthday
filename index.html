@@ -28,7 +28,7 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 .lightbox.open{display:grid}
 .lightbox img{max-width:min(94vw,900px);max-height:86vh;object-fit:contain;border:2px solid #ffffffaa;border-radius:20px;box-shadow:0 18px 65px #0009}
 .lightbox button{position:absolute;top:18px;left:18px;margin:0;background:#ffffff22;color:#fff;border:1px solid #ffffff77}
-.puzzle{display:grid;gap:12px;margin:22px 0;text-align:right}.clue{padding:14px;border:1px solid #ffffff55;border-radius:18px;background:#ffffff12}.clue strong{display:block;margin-bottom:10px;color:#ffe1eb}.choices{display:flex;gap:8px;flex-wrap:wrap}.choices button{font-size:15px;padding:10px 14px;margin:0}.letter{display:inline-grid;place-items:center;width:38px;height:42px;margin:3px;border-radius:10px;background:#fff;color:#8d315d;font-size:23px;font-weight:bold}.hidden{display:none}
+.puzzle{display:grid;gap:12px;margin:22px 0;text-align:right}.game-progress{font-weight:bold;color:#ffe1eb}.game-options{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.game-option{flex:1 1 90px;margin:0;padding:11px 15px;font-size:16px;background:#fff;color:#702849}.game-option:disabled{opacity:.65;cursor:default}.game-option.game-correct{background:#d8ffe7;color:#155b38}.game-option.game-wrong{background:#ffe0e7;color:#8a3450;text-decoration:line-through}.game-letters{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0 18px}.clue{padding:14px;border:1px solid #ffffff55;border-radius:18px;background:#ffffff12}.clue strong{display:block;margin-bottom:10px;color:#ffe1eb}.choices{display:flex;gap:8px;flex-wrap:wrap}.choices button{font-size:15px;padding:10px 14px;margin:0}.letter{display:inline-grid;place-items:center;width:38px;height:42px;margin:3px;border-radius:10px;background:#fff;color:#8d315d;font-size:23px;font-weight:bold}.hidden{display:none}
 .badge{display:inline-block;margin:4px;padding:7px 12px;border-radius:30px;background:#ffffff20;color:#ffe1eb;font-size:13px}
 .hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .heart{position:absolute;bottom:-40px;animation:float linear forwards;opacity:.8}
@@ -137,44 +137,60 @@ function restart(){stopMelody();location.reload()}
 
 
 const crossword=[
- {q:'مساحة كبيرة من الميه، بنروح نصيف عندها؟',a:'بحر',pick:0},
- {q:'إحساس جميل بيجمع الناس وبيخلّيهم يهتموا ببعض؟',a:'حب',pick:0},
- {q:'عضو في جسم الإنسان بيدق طول الوقت؟',a:'قلب',pick:2},
- {q:'صوت بنسمعه لما حد يكون مبسوط وبيهزر؟',a:'ضحك',pick:2}
+ {q:'بنروح نصيف ونلعب على الرمل جنب إيه؟',a:'بحر',options:['بحر','جبل','شارع'],letter:'ب',hint:'فيه موج ورمل 🏖️'},
+ {q:'إحساس جميل بيخلّينا نهتم بالناس الغاليين؟',a:'حب',options:['حب','ملل','خوف'],letter:'ح',hint:'إحساس دافي ولطيف 💗'},
+ {q:'عضو في جسم الإنسان بيدق طول الوقت؟',a:'قلب',options:['عين','قلب','يد'],letter:'ب',hint:'بنرسمه غالبًا بالشكل ده ❤️'},
+ {q:'لما نسمع نكتة حلوة بنعمل إيه؟',a:'ضحك',options:['نوم','ضحك','جري'],letter:'ك',hint:'بيظهر مع الابتسامة 😄'}
 ];
 function pageFour(){
  card.replaceChildren();
- card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('الكلمات المتقاطعة لملك'),paragraph('حلّي الكلمات في المربعات. الحروف الوردية هتكوّن رسالة سرية في الآخر 💌'));
+ card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('لعبة ملك الصغيرة'),paragraph('٤ أسئلة سهلة… اختاري الإجابة الصح واجمعي الحروف السرية عشان تفتحي الرسالة 💌'));
+ const progress=paragraph('⭐ جاوبتي ٠ من ٤','small');progress.className='game-progress';
  const area=document.createElement('div');area.className='puzzle';
- const solved=[];
+ const solved=new Array(crossword.length).fill(false);
+ const letters=document.createElement('div');letters.className='game-letters';
+ const secretTitle=paragraph('الحروف اللي جمعتيها','small');
+ const reveal=button('افتحي الرسالة السرية 💖',()=>{
+  if(!solved.every(Boolean))return;
+  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('شاطرة! جمعتي الحروف كلها ووصلتي للرسالة السرية.'),paragraph('أتمنى يومك يكون مليان ضحك وفرحة وذكريات حلوة 🌷'),button('العبي تاني ↺',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+ });
+ reveal.disabled=true;reveal.style.opacity='.55';
+ function refresh(){
+  const count=solved.filter(Boolean).length;
+  progress.textContent='⭐ جاوبتي '+count+' من ٤';
+  letters.replaceChildren();
+  crossword.forEach((item,i)=>{
+   const cell=document.createElement('span');cell.className='letter';cell.textContent=solved[i]?item.letter:'؟';letters.append(cell);
+  });
+  if(count===4){reveal.disabled=false;reveal.style.opacity='1';}
+ }
  crossword.forEach((item,i)=>{
   const box=document.createElement('div');box.className='clue';
-  const clue=document.createElement('strong');clue.textContent=(i+1)+'. '+item.q;
-  const row=document.createElement('div');row.style.display='flex';row.style.justifyContent='center';row.style.gap='5px';row.style.direction='rtl';row.style.margin='12px 0';
-  const cells=[];
-  [...item.a].forEach((ch,j)=>{
-   const inp=document.createElement('input');inp.maxLength=1;inp.inputMode='text';inp.autocomplete='off';inp.setAttribute('aria-label','حرف '+(j+1));
-   inp.style.cssText='width:42px;height:46px;text-align:center;border:2px solid '+(j===item.pick?'#ff9fbd':'#ffffff99')+';border-radius:10px;background:'+(j===item.pick?'#ffe1eb':'#ffffff22')+';color:#702849;font-size:23px;font-weight:bold;outline:none';
-   inp.dataset.answer=ch;inp.addEventListener('input',()=>{inp.value=inp.value.trim().slice(-1);if(inp.value&&cells[j+1])cells[j+1].focus();checkRow()});
-   cells.push(inp);row.append(inp);
+  const title=document.createElement('strong');title.textContent=(i+1)+'. '+item.q;
+  const hint=paragraph('💡 تلميح: '+item.hint,'small');
+  const options=document.createElement('div');options.className='game-options';
+  const feedback=paragraph('اختاري إجابة واحدة 👇','small');
+  item.options.forEach(option=>{
+   const choice=button(option,()=>{
+    if(solved[i])return;
+    if(option===item.a){
+     solved[i]=true;feedback.textContent='برافو يا ملك! كسبتي حرف «'+item.letter+'» 🎉';
+     choice.classList.add('game-correct');
+     [...options.children].forEach(b=>b.disabled=true);
+     refresh();
+    }else{
+     feedback.textContent='قريبة! جرّبي اختيار تاني 😊';
+     choice.classList.add('game-wrong');
+     choice.disabled=true;
+    }
+   },'game-option');
+   options.append(choice);
   });
-  const status=paragraph('اكتبي حروف الإجابة في المربعات','small');
-  function checkRow(){
-   const value=cells.map(x=>x.value).join('');
-   if(value===item.a){status.textContent='صح يا ملك! الحرف السري: '+item.a[item.pick]+' 💗';cells.forEach(x=>{x.disabled=true;x.style.background='#ffe1eb'});solved[i]=item.a[item.pick];showSecret()}
-   else {status.textContent=value.length===item.a.length?'مش دي، جرّبي تاني 😉':'اكتبي باقي الحروف';}
-  }
-  box.append(clue,row,status);area.append(box);
+  box.append(title,hint,options,feedback);area.append(box);
  });
- const secret=document.createElement('div');secret.id='letters';secret.style.margin='14px 0';
- const reveal=button('اكشفي كلمة السر ❤️',()=>{
-  if(solved.filter(Boolean).length!==4){alert('لسه فيه كلمات محتاجة تتحل يا ملك 💕');return}
-  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('كل حرف وصلّك لرسالة واحدة… إنتِ تستاهلي كل الحب والفرحة دي.'),paragraph('دي كانت المفاجأة اللي مستخبية في آخر اللعبة 🌷'),button('إعادة الكلمات المتقاطعة ↺',pageFour,'secondary'),button('من الأول 🎀',restart,'secondary'));
- });
- function showSecret(){secret.innerHTML='<p class="small">الحروف السرية</p>'+crossword.map((x,i)=>'<span class="letter">'+(solved[i]||'؟')+'</span>').join('')}
- showSecret();area.append(secret);card.append(area,reveal,button('ارجعي للمفاجأة',pageThree,'secondary'));
+ refresh();
+ card.append(progress,area,secretTitle,letters,reveal,button('ارجعي للصور 📸',pageThree,'secondary'));
 }
-
 document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)playMelody();pageTwo()});
 </script>
 </body>

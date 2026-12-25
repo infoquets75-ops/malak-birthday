@@ -35,6 +35,17 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 @keyframes float{to{transform:translateY(-115vh) rotate(35deg);opacity:0}}
 @keyframes appear{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:380px){.gallery{gap:6px}.photo{border-radius:12px}}
+.love-word{font-size:clamp(58px,15vw,108px);font-weight:900;line-height:1.2;letter-spacing:2px;color:#fff0f7;text-shadow:0 0 12px #ffb4d2,0 0 32px #ff70ad,0 8px 30px #3a0929;animation:loveGlow 1.8s ease-in-out infinite alternate;margin:12px 0 18px}
+.envelope-area{display:grid;place-items:center;margin:28px auto 12px}
+.envelope{position:relative;width:min(78vw,280px);height:178px;border:0;border-radius:12px;background:linear-gradient(145deg,#ffe5ef,#ffb5d0);box-shadow:0 16px 34px #2b082b66;cursor:pointer;overflow:visible;padding:0}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(140deg,transparent 49.5%,#f18caf 50%,#ffc5d9 100%);clip-path:polygon(0 0,50% 58%,100% 0);border-radius:12px 12px 0 0;transform-origin:top;transition:transform .55s;z-index:2}
+.envelope:after{content:"";position:absolute;inset:0;background:linear-gradient(35deg,#f08caf,#ffd5e4);clip-path:polygon(0 100%,0 0,50% 58%,100% 0,100% 100%);border-radius:0 0 12px 12px;z-index:1}
+.envelope-seal{position:absolute;z-index:3;left:50%;top:54%;transform:translate(-50%,-50%);font-size:42px;filter:drop-shadow(0 3px 5px #a53b6c66)}
+.envelope-note{position:absolute;z-index:0;left:8%;right:8%;bottom:15px;height:145px;border-radius:9px;background:#fff9fc;color:#9b3f68;display:grid;place-items:start center;padding:18px 8px;font-size:18px;font-weight:bold;box-shadow:0 4px 12px #5b153744}
+.envelope-hint{font-size:14px;color:#ffe5ef}
+@keyframes loveGlow{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.045);filter:brightness(1.2)}}
+@media(max-width:380px){.envelope{height:150px}.envelope-note{height:120px}}
+
 </style>
 </head>
 <body>
@@ -229,7 +240,16 @@ function pageFour(){
  const secretTitle=paragraph('🎀 الحروف السرية هتظهر هنا','small');
  const reveal=button('افتحي المفاجأة السرية 💖',()=>{
   if(!solved.every(Boolean))return;
-  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💗'}),heading('بحبك ❤️'),heading('كل سنة وإنتِ طيبة يا ملوكة 🎂'),paragraph('في ظرف صغير مستنيكي… جواه كلام من القلب 💌','small'),button('افتحي الظرف 💌',showLoveLetter));
+  card.replaceChildren();
+  const love=document.createElement('div');love.className='love-word';love.textContent='بحبك ❤️';
+  card.append(love,heading('كل سنة وإنتِ طيبة يا ملوكة 🎂'),paragraph('في رسالة صغيرة مكتوبة مخصوص ليكي…','small'));
+  const envelopeArea=document.createElement('div');envelopeArea.className='envelope-area';
+  const envelope=document.createElement('button');envelope.className='envelope';envelope.setAttribute('aria-label','افتحي الظرف واقرئي الرسالة');
+  const note=document.createElement('span');note.className='envelope-note';note.textContent='رسالة ليكي يا ملوكة 💌';
+  const seal=document.createElement('span');seal.className='envelope-seal';seal.textContent='❤️';
+  envelope.append(note,seal);envelope.addEventListener('click',showLoveLetter);
+  envelopeArea.append(envelope);
+  card.append(envelopeArea,paragraph('دوسي على الظرف عشان تفتحي رسالتك 💗','envelope-hint'));
  });
  reveal.disabled=true;reveal.style.opacity='.5';
  let current=0;

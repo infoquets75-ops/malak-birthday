@@ -214,7 +214,12 @@ function showLoveLetter(){
  const replyStatus=paragraph('رسالتك هتتحفظ لما تضغطي إرسال.','small');replyStatus.id='malakReplyStatus';
  const sendReply=button('إرسال الرسالة 💌',()=>window.saveMalakReply&&window.saveMalakReply());
  sendReply.id='sendMalakReply';
- card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyTitle,replyHelp,replyBox,sendReply,replyStatus,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+ card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyPanel.append(replyTitle,replyHelp,replyBox,sendReply,replyStatus);
+ replyPanel.style.cssText='display:block;width:100%;margin:24px 0 18px;padding:18px 14px;border:2px solid #ffd1df;border-radius:22px;background:#fff1f7;color:#702849;box-shadow:0 8px 28px #260b2433;scroll-margin:20px';
+ replyTitle.style.color='#8d315d';replyTitle.style.fontSize='clamp(22px,5vw,30px)';
+ replyHelp.style.color='#8d315d';
+ replyStatus.style.color='#8d315d';
+ replyPanel,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
 }
 function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}
 function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'),paragraph('ونفسي في يوم نبص لصورنا ونفتكر كل لحظة حلوة عشناها، ونضحك على تفاصيل صغيرة محدش غيرنا فاهمها. والأجمل إن لسه قدامنا ذكريات كتير نعملها سوا ❤️'));const gallery=document.createElement('div');gallery.className='gallery';

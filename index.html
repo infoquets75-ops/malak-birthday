@@ -210,6 +210,8 @@ function showLoveLetter(){
  const replyBox=document.createElement('textarea');
  replyBox.id='malakReplyText';replyBox.placeholder='اكتبي رسالتك هنا يا ملك…';replyBox.rows=5;
  replyBox.maxLength=1200;
+ try{replyBox.value=localStorage.getItem('malakReplyDraft')||'';}catch(e){}
+ replyBox.addEventListener('input',()=>{try{localStorage.setItem('malakReplyDraft',replyBox.value);replyStatus.textContent='رسالتك محفوظة على نفس الجهاز تلقائيًا ❤️';}catch(e){replyStatus.textContent='تعذر الحفظ المحلي في هذا المتصفح.';}});
  replyBox.style.cssText='display:block;width:100%;resize:vertical;min-height:125px;border:1px solid #ffffff88;border-radius:16px;background:#fff;color:#702849;padding:14px;font:16px Tahoma,Arial,sans-serif;line-height:1.8;outline:none;margin:12px 0;text-align:right';
  const replyStatus=paragraph('رسالتك هتتفتح في واتساب بعد الضغط على إرسال.','small');replyStatus.id='malakReplyStatus';
  const sendReply=button('إرسال الرسالة 💌',()=>window.saveMalakReply&&window.saveMalakReply());
@@ -393,10 +395,11 @@ window.saveMalakReply=async function(){
  if(!field||!status||!send)return;
  const message=field.value.trim();
  if(!message){status.textContent='اكتبي رسالتك الأول ❤️';field.focus();return;}
+ try{localStorage.setItem('malakReplyDraft',message);}catch(e){}
  const whatsappUrl='https://wa.me/201132885671?text='+encodeURIComponent('رسالة من ملك ❤️\\n\\n'+message);
- status.textContent='هنفتح واتساب والرسالة هتكون جاهزة؛ اضغطي إرسال داخل واتساب ❤️';
- window.open(whatsappUrl,'_blank','noopener');
- send.textContent='افتحنا واتساب ✓';
+ status.textContent='رسالتك محفوظة على الجهاز. جاري فتح واتساب؛ اضغطي إرسال داخل واتساب ❤️';
+ send.textContent='جاري فتح واتساب…';
+ window.location.href=whatsappUrl;
 };
 </script>
 

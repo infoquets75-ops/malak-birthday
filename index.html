@@ -64,41 +64,45 @@ function playMelody(){
  if(!AC){alert('المتصفح مش بيدعم تشغيل الموسيقى');return}
  if(!audioCtx)audioCtx=new AC();
  audioCtx.resume();musicOn=true;musicControl.style.display='block';musicControl.textContent='إيقاف الموسيقى 🔇';
- // لحن أصلي هادئ بإحساس بيانو رومانسي وأوتار دافئة، دون اقتباس أغنية معروفة.
- const master=audioCtx.createGain();master.gain.value=.48;master.connect(audioCtx.destination);
+ // لحن أصلي جديد: بيانو دافئ مع خلفية وترية ناعمة وإيقاع هادئ.
+ const master=audioCtx.createGain();master.gain.value=.62;master.connect(audioCtx.destination);
  const chords=[
-  [261.63,329.63,392.00,493.88],
+  [261.63,329.63,392.00,523.25],
   [220.00,261.63,329.63,440.00],
-  [174.61,220.00,261.63,349.23],
+  [174.61,220.00,261.63,392.00],
   [196.00,246.94,293.66,392.00]
  ];
  const melody=[
-  [523.25,587.33,659.25,587.33,523.25,493.88,440.00,493.88],
-  [493.88,523.25,587.33,659.25,587.33,523.25,493.88,440.00],
-  [440.00,493.88,523.25,587.33,523.25,493.88,440.00,392.00],
-  [392.00,440.00,493.88,523.25,493.88,440.00,392.00,440.00]
+  [659.25,587.33,523.25,493.88,523.25,587.33,659.25,783.99],
+  [698.46,659.25,587.33,523.25,587.33,659.25,587.33,523.25],
+  [587.33,523.25,493.88,440.00,493.88,523.25,587.33,659.25],
+  [523.25,493.88,440.00,392.00,440.00,493.88,523.25,587.33]
  ];
- function note(freq,when,duration,volume,type='sine'){
+ function note(freq,when,duration,volume,type='triangle'){
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
   osc.type=type;osc.frequency.setValueAtTime(freq,when);
-  filter.type='lowpass';filter.frequency.value=type==='triangle'?1500:2300;
+  filter.type='lowpass';filter.frequency.value=type==='sine'?1100:1900;
   gain.gain.setValueAtTime(.0001,when);
-  gain.gain.exponentialRampToValueAtTime(volume,when+.035);
-  gain.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*.35),when+duration*.55);
+  gain.gain.exponentialRampToValueAtTime(volume,when+.055);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*.42),when+duration*.62);
   gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+duration+.03);
+  osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+duration+.04);
  }
  function phrase(){
   if(!musicOn||!audioCtx)return;
-  const t=audioCtx.currentTime+.12;
+  const t=audioCtx.currentTime+.15;
   chords.forEach((ch,b)=>{
-   const at=t+b*5.2;
-   ch.forEach((f,j)=>{note(f,at,5.1,.012,'sine');note(f*2,at+.04,4.8,.003,'triangle')});
-   note(ch[0]/2,at,4.8,.022,'triangle');
-   melody[b].forEach((f,k)=>note(f,at+k*.65,.95,.023,'sine'));
+   const at=t+b*4.8;
+   ch.forEach((f,j)=>note(f,at+j*.035,4.65,.009,'sine'));
+   note(ch[0]/2,at,4.5,.018,'sine');
+   melody[b].forEach((f,k)=>{
+    const when=at+k*.58;
+    note(f,when,.78,.026,'triangle');
+    if(k===0||k===4)note(f*2,when+.03,.48,.006,'sine');
+   });
   });
  }
- phrase();melodyTimer=setInterval(phrase,20800);
+ phrase();melodyTimer=setInterval(phrase,19200);
 }
 function stopMelody(){
  musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;

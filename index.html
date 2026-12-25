@@ -28,7 +28,7 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 .lightbox.open{display:grid}
 .lightbox img{max-width:min(94vw,900px);max-height:86vh;object-fit:contain;border:2px solid #ffffffaa;border-radius:20px;box-shadow:0 18px 65px #0009}
 .lightbox button{position:absolute;top:18px;left:18px;margin:0;background:#ffffff22;color:#fff;border:1px solid #ffffff77}
-.puzzle{display:grid;gap:12px;margin:22px 0;text-align:right}.game-progress{font-weight:bold;color:#ffe1eb}.game-options{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.game-option{flex:1 1 90px;margin:0;padding:11px 15px;font-size:16px;background:#fff;color:#702849}.game-option:disabled{opacity:.65;cursor:default}.game-option.game-correct{background:#d8ffe7;color:#155b38}.game-option.game-wrong{background:#ffe0e7;color:#8a3450;text-decoration:line-through}.game-letters{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0 18px}.clue{padding:14px;border:1px solid #ffffff55;border-radius:18px;background:#ffffff12}.clue strong{display:block;margin-bottom:10px;color:#ffe1eb}.choices{display:flex;gap:8px;flex-wrap:wrap}.choices button{font-size:15px;padding:10px 14px;margin:0}.letter{display:inline-grid;place-items:center;width:38px;height:42px;margin:3px;border-radius:10px;background:#fff;color:#8d315d;font-size:23px;font-weight:bold}.hidden{display:none}
+.puzzle{display:grid;gap:12px;margin:22px 0;text-align:right}.game-progress{font-weight:bold;color:#ffe1eb}.game-options{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.game-option{flex:1 1 90px;margin:0;padding:11px 15px;font-size:16px;background:#fff;color:#702849}.game-option:disabled{opacity:1;cursor:default}.game-option.game-correct,.game-option.game-correct:disabled{background:#39c878!important;color:#083d25!important;border:2px solid #b8ffd4;box-shadow:0 0 0 3px #39c87833}.game-option.game-wrong,.game-option.game-wrong:disabled{background:#ef6478!important;color:#fff!important;border:2px solid #ffc0ca;box-shadow:0 0 0 3px #ef647833}.game-letters{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0 18px}.clue{padding:14px;border:1px solid #ffffff55;border-radius:18px;background:#ffffff12}.clue strong{display:block;margin-bottom:10px;color:#ffe1eb}.choices{display:flex;gap:8px;flex-wrap:wrap}.choices button{font-size:15px;padding:10px 14px;margin:0}.letter{display:inline-grid;place-items:center;width:38px;height:42px;margin:3px;border-radius:10px;background:#fff;color:#8d315d;font-size:23px;font-weight:bold}.hidden{display:none}
 .badge{display:inline-block;margin:4px;padding:7px 12px;border-radius:30px;background:#ffffff20;color:#ffe1eb;font-size:13px}
 .hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .heart{position:absolute;bottom:-40px;animation:float linear forwards;opacity:.8}
@@ -176,11 +176,11 @@ function pageFour(){
    const choice=button(option,()=>{
     if(solved[i])return;
     if(option===item.a){
-     solved[i]=true;feedback.textContent='إجابة صحيحة! نجمة وحرف جديد ليكي 🎉';choice.classList.add('game-correct');
+     solved[i]=true;feedback.textContent='إجابة صحيحة! نجمة وحرف جديد ليكي 🎉';choice.classList.remove('game-wrong');choice.classList.add('game-correct');choice.style.backgroundColor='#39c878';choice.style.color='#083d25';
      [...options.children].forEach(b=>b.disabled=true);help.disabled=true;refresh();
     }else{
      feedback.textContent='ولا يهمك! جربي تاني، معاكي محاولات براحتك 😊';
-     choice.classList.add('game-wrong');choice.disabled=true;
+     choice.classList.add('game-wrong');choice.style.backgroundColor='#ef6478';choice.style.color='#fff';choice.disabled=true;
     }
    },'game-option');
    options.append(choice);

@@ -137,59 +137,58 @@ function restart(){stopMelody();location.reload()}
 
 
 const crossword=[
- {q:'بنروح نصيف ونلعب على الرمل جنب إيه؟',a:'بحر',options:['بحر','جبل','شارع'],letter:'ب',hint:'فيه موج ورمل 🏖️'},
- {q:'إحساس جميل بيخلّينا نهتم بالناس الغاليين؟',a:'حب',options:['حب','ملل','خوف'],letter:'ح',hint:'إحساس دافي ولطيف 💗'},
- {q:'عضو في جسم الإنسان بيدق طول الوقت؟',a:'قلب',options:['عين','قلب','يد'],letter:'ب',hint:'بنرسمه غالبًا بالشكل ده ❤️'},
- {q:'لما نسمع نكتة حلوة بنعمل إيه؟',a:'ضحك',options:['نوم','ضحك','جري'],letter:'ك',hint:'بيظهر مع الابتسامة 😄'}
+ {q:'إيه اللي بنشوفه في السما وبيطلع بالليل؟',a:'قمر',options:['قمر','شمس','سحابة'],letter:'ب',hint:'بينوّر السما بالليل 🌙'},
+ {q:'إيه اللي بنقدمه في عيد الميلاد؟',a:'هدية',options:['كتاب','هدية','كرة'],letter:'ح',hint:'بتكون ملفوفة ومفاجأة 🎁'},
+ {q:'بنقول إيه لحد في يوم ميلاده؟',a:'كل سنة وانت طيب',options:['تصبح على خير','كل سنة وانت طيب','صباح الخير'],letter:'ب',hint:'جملة بنقولها في أعياد الميلاد 🎂'},
+ {q:'إحساس جميل تجاه الناس الغاليين؟',a:'حب',options:['حب','جوع','تعب'],letter:'ك',hint:'إحساس دافي ومعاه قلب ❤️'}
 ];
 function pageFour(){
  card.replaceChildren();
- card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('لعبة ملك الصغيرة'),paragraph('٤ أسئلة سهلة… اختاري الإجابة الصح واجمعي الحروف السرية عشان تفتحي الرسالة 💌'));
- const progress=paragraph('⭐ جاوبتي ٠ من ٤','small');progress.className='game-progress';
+ card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('تحدّي ملك المرح!'),paragraph('٤ أسئلة خفيفة، وكل إجابة صح هتديكي نجمة وحرف من الرسالة السرية ✨'));
+ const progress=paragraph('⭐ ٠ من ٤','small');progress.className='game-progress';
+ const track=document.createElement('div');track.style.cssText='height:10px;border-radius:20px;background:#ffffff30;overflow:hidden;margin:8px 0 18px';
+ const fill=document.createElement('div');fill.style.cssText='height:100%;width:0;background:linear-gradient(90deg,#ffe2ec,#ff9fbd);border-radius:20px;transition:width .35s';track.append(fill);
  const area=document.createElement('div');area.className='puzzle';
  const solved=new Array(crossword.length).fill(false);
  const letters=document.createElement('div');letters.className='game-letters';
- const secretTitle=paragraph('الحروف اللي جمعتيها','small');
- const reveal=button('افتحي الرسالة السرية 💖',()=>{
+ const secretTitle=paragraph('🎀 اجمعي الحروف عشان تعرفي السر','small');
+ const reveal=button('افتحي المفاجأة السرية 💖',()=>{
   if(!solved.every(Boolean))return;
-  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('شاطرة! جمعتي الحروف كلها ووصلتي للرسالة السرية.'),paragraph('أتمنى يومك يكون مليان ضحك وفرحة وذكريات حلوة 🌷'),button('العبي تاني ↺',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف!'),paragraph('كل سنة وإنتِ طيبة، ويا رب أيامك كلها فرحة وضحك ومفاجآت حلوة 🌷'),button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
  });
  reveal.disabled=true;reveal.style.opacity='.55';
  function refresh(){
   const count=solved.filter(Boolean).length;
-  progress.textContent='⭐ جاوبتي '+count+' من ٤';
+  progress.textContent='⭐ '+count+' من ٤ أسئلة';
+  fill.style.width=(count/4*100)+'%';
   letters.replaceChildren();
-  crossword.forEach((item,i)=>{
-   const cell=document.createElement('span');cell.className='letter';cell.textContent=solved[i]?item.letter:'؟';letters.append(cell);
-  });
+  crossword.forEach((item,i)=>{const cell=document.createElement('span');cell.className='letter';cell.textContent=solved[i]?item.letter:'؟';letters.append(cell)});
   if(count===4){reveal.disabled=false;reveal.style.opacity='1';}
  }
  crossword.forEach((item,i)=>{
   const box=document.createElement('div');box.className='clue';
   const title=document.createElement('strong');title.textContent=(i+1)+'. '+item.q;
-  const hint=paragraph('💡 تلميح: '+item.hint,'small');
   const options=document.createElement('div');options.className='game-options';
+  const help=button('💡 تلميح',()=>{feedback.textContent='💡 '+item.hint;help.disabled=true;help.style.opacity='.6'},'secondary');
+  help.style.cssText='padding:8px 14px;margin:0;font-size:14px';
   const feedback=paragraph('اختاري إجابة واحدة 👇','small');
   item.options.forEach(option=>{
    const choice=button(option,()=>{
     if(solved[i])return;
     if(option===item.a){
-     solved[i]=true;feedback.textContent='برافو يا ملك! كسبتي حرف «'+item.letter+'» 🎉';
-     choice.classList.add('game-correct');
-     [...options.children].forEach(b=>b.disabled=true);
-     refresh();
+     solved[i]=true;feedback.textContent='إجابة صحيحة! نجمة وحرف جديد ليكي 🎉';choice.classList.add('game-correct');
+     [...options.children].forEach(b=>b.disabled=true);help.disabled=true;refresh();
     }else{
-     feedback.textContent='قريبة! جرّبي اختيار تاني 😊';
-     choice.classList.add('game-wrong');
-     choice.disabled=true;
+     feedback.textContent='ولا يهمك! جربي تاني، معاكي محاولات براحتك 😊';
+     choice.classList.add('game-wrong');choice.disabled=true;
     }
    },'game-option');
    options.append(choice);
   });
-  box.append(title,hint,options,feedback);area.append(box);
+  box.append(title,options,help,feedback);area.append(box);
  });
  refresh();
- card.append(progress,area,secretTitle,letters,reveal,button('ارجعي للصور 📸',pageThree,'secondary'));
+ card.append(progress,track,area,secretTitle,letters,reveal,button('ارجعي للصور 📸',pageThree,'secondary'));
 }
 document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)playMelody();pageTwo()});
 </script>

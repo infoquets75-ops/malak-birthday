@@ -67,16 +67,17 @@ function playMelody(){
  // لحن أصلي جديد: بيانو دافئ مع خلفية وترية ناعمة وإيقاع هادئ.
  const master=audioCtx.createGain();master.gain.value=.62;master.connect(audioCtx.destination);
  const chords=[
-  [261.63,329.63,392.00,523.25],
-  [220.00,261.63,329.63,440.00],
-  [174.61,220.00,261.63,392.00],
-  [196.00,246.94,293.66,392.00]
+  [261.63,329.63,392.00],
+  [196.00,246.94,392.00],
+  [174.61,220.00,349.23],
+  [196.00,246.94,392.00]
  ];
+ // لحن عيد الميلاد المعروف، بترتيب احتفالي خفيف.
  const melody=[
-  [659.25,587.33,523.25,493.88,523.25,587.33,659.25,783.99],
-  [698.46,659.25,587.33,523.25,587.33,659.25,587.33,523.25],
-  [587.33,523.25,493.88,440.00,493.88,523.25,587.33,659.25],
-  [523.25,493.88,440.00,392.00,440.00,493.88,523.25,587.33]
+  [392.00,392.00,440.00,392.00,523.25,493.88],
+  [392.00,392.00,440.00,392.00,587.33,523.25],
+  [392.00,392.00,783.99,659.25,523.25,493.88,440.00],
+  [698.46,698.46,659.25,523.25,587.33,523.25]
  ];
  function note(freq,when,duration,volume,type='triangle'){
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
@@ -93,8 +94,8 @@ function playMelody(){
   const t=audioCtx.currentTime+.15;
   chords.forEach((ch,b)=>{
    const at=t+b*4.8;
-   ch.forEach((f,j)=>note(f,at+j*.035,4.65,.009,'sine'));
-   note(ch[0]/2,at,4.5,.018,'sine');
+   ch.forEach((f,j)=>note(f,at+j*.035,3.2,.012,'sine'));
+   note(ch[0]/2,at,3.2,.018,'sine');
    melody[b].forEach((f,k)=>{
     const when=at+k*.58;
     note(f,when,.78,.026,'triangle');
@@ -102,7 +103,7 @@ function playMelody(){
    });
   });
  }
- phrase();melodyTimer=setInterval(phrase,19200);
+ phrase();melodyTimer=setInterval(phrase,13600);
 }
 function stopMelody(){
  musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;

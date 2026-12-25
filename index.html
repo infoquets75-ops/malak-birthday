@@ -113,6 +113,38 @@ function playMelody(){
  }
  phrase();melodyTimer=setInterval(phrase,19600);
 }
+function playCelebration(){
+ stopMelody();
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audioCtx=new AC();audioCtx.resume();musicOn=true;
+ musicControl.style.display='block';musicControl.textContent='إيقاف موسيقى الاحتفال 🔇';
+ const master=audioCtx.createGain();master.gain.value=.48;master.connect(audioCtx.destination);
+ const start=audioCtx.currentTime+.12;
+ // لحن احتفالي أصلي قصير بنغمات جرسية وأكوردات مشرقة.
+ const notes=[523.25,659.25,783.99,1046.5,783.99,880,1046.5,1318.5,1046.5,1174.66,1318.5,1567.98,1318.5,1046.5,783.99,1046.5];
+ notes.forEach((freq,i)=>{
+  const when=start+i*.30;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(.0001,when);
+  gain.gain.exponentialRampToValueAtTime(.16,when+.035);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+.27);
+  osc.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+.3);
+ });
+ [0,1.2,2.4,3.6].forEach((offset,i)=>{
+  const when=start+offset;
+  [261.63,329.63,392,523.25].forEach(freq=>{
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type='triangle';osc.frequency.value=freq*(i%2?1.25:1);
+   gain.gain.setValueAtTime(.0001,when);
+   gain.gain.linearRampToValueAtTime(.025,when+.08);
+   gain.gain.exponentialRampToValueAtTime(.0001,when+1.05);
+   osc.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+1.1);
+  });
+ });
+ setTimeout(()=>{if(musicOn)stopMelody()},6500);
+}
 function stopMelody(){
  musicOn=false;if(melodyTimer)clearInterval(melodyTimer);melodyTimer=null;
  if(audioCtx){audioCtx.close();audioCtx=null}
@@ -137,7 +169,7 @@ function restart(){stopMelody();location.reload()}
 
 
 const crossword=[
- {q:'إيه اللي بنشوفه في السما وبيطلع بالليل؟',a:'قمر',options:['قمر','شمس','سحابة'],letter:'ب',hint:'بينوّر السما بالليل ملك 😉'},
+ {q:'مين نجمة المفاجأة النهارده؟',a:'ملك',options:['ملك','شمس','سحابة'],letter:'ب',hint:'اسم صاحبة عيد الميلاد 😉'},
  {q:'إيه اللي بنقدمه في عيد الميلاد؟',a:'هدية',options:['كتاب','هدية','كرة'],letter:'ح',hint:'بتكون ملفوفة ومفاجأة 🎁'},
  {q:'بنقول إيه لحد في يوم ميلاده؟',a:'كل سنة وانت طيب',options:['تصبح على خير','كل سنة وانت طيب','صباح الخير'],letter:'ب',hint:'جملة بنقولها في أعياد الميلاد 🎂'},
  {q:'إحساس جميل تجاه الناس الغاليين؟',a:'حب',options:['حب','جوع','تعب'],letter:'ك',hint:'إحساس دافي ومعاه قلب ❤️'}
@@ -154,6 +186,7 @@ function pageFour(){
  const secretTitle=paragraph('🎀 اجمعي الحروف عشان تعرفي السر','small');
  const reveal=button('افتحي المفاجأة السرية 💖',()=>{
   if(!solved.every(Boolean))return;
+  playCelebration();
   card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف!'),paragraph('كل سنة وإنتِ طيبة، ويا رب أيامك كلها فرحة وضحك ومفاجآت حلوة 🌷'),button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
  });
  reveal.disabled=true;reveal.style.opacity='.55';

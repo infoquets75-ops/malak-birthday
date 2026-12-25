@@ -150,6 +150,49 @@ function stopMelody(){
  if(audioCtx){audioCtx.close();audioCtx=null}
  musicControl.textContent='🎵 شغّلي الموسيقى';
 }
+function playRomanticMusic(){
+ stopMelody();
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audioCtx=new AC();audioCtx.resume();musicOn=true;
+ musicControl.style.display='block';musicControl.textContent='إيقاف الموسيقى الرومانسية 🔇';
+ const ctx=audioCtx,master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination);
+ // لحن بيانو أصلي هادئ ومتكرر، من غير اقتباس أغنية معروفة.
+ const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+ let phraseIndex=0;
+ function playPhrase(){
+  if(!musicOn||audioCtx!==ctx)return;
+  const t=ctx.currentTime+.08, chord=chords[phraseIndex%chords.length];
+  chord.forEach((freq,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+   osc.type='sine';osc.frequency.value=freq;
+   filter.type='lowpass';filter.frequency.value=1250;
+   const when=t+i*.16;
+   gain.gain.setValueAtTime(.0001,when);
+   gain.gain.linearRampToValueAtTime(.075,when+.35);
+   gain.gain.exponentialRampToValueAtTime(.0001,when+2.7);
+   osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+2.8);
+  });
+  const top=[523.25,493.88,440.00,392.00,440.00,493.88,587.33,523.25];
+  top.forEach((freq,i)=>{
+   const when=t+i*.42,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='triangle';osc.frequency.value=freq;
+   gain.gain.setValueAtTime(.0001,when);
+   gain.gain.linearRampToValueAtTime(.045,when+.12);
+   gain.gain.exponentialRampToValueAtTime(.0001,when+.72);
+   osc.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+.75);
+  });
+  phraseIndex++;
+ }
+ playPhrase();melodyTimer=setInterval(playPhrase,3600);
+}
+function showLoveLetter(){
+ playRomanticMusic();
+ card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💌'}),heading('رسالة ليكي يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف! 🎉'));
+ const loveNote=paragraph('يمكن إحنا عرفنا بعض بعد يوم 8/12/2026، يعني مش من زمان أوي، بس في وقت صغير قدرتي تبقي شخص مهم عندي. حبيت وجودك وكلامنا واللحظات الحلوة اللي بدأت بينا، وبقيت مبسوط إنك بقيتي جزء من أيامي. أنا مش عايز أستعجل أي حاجة، بس حابب أقولك إن مشاعري ناحيتك حقيقية، وإن نفسي نفضل نعرف بعض أكتر ونعيش أيام أحلى سوا. كل سنة وإنتِ طيبة يا ملك، ويا رب أفضل أشوفك مبسوطة وضحكتك منورة دايمًا ❤️','small');
+ loveNote.style.cssText='white-space:pre-line;line-height:2;background:#ffffff20;border:1px solid #ffffff45;border-radius:18px;padding:16px;margin:14px 0;font-size:16px';
+ card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+}
 function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}
 function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'),paragraph('ونفسي في يوم نبص لصورنا ونفتكر كل لحظة حلوة عشناها، ونضحك على تفاصيل صغيرة محدش غيرنا فاهمها. والأجمل إن لسه قدامنا ذكريات كتير نعملها سوا ❤️'));const gallery=document.createElement('div');gallery.className='gallery';
 const photos=['images/malak-1.jpg','images/malak-2.jpg','images/malak-3.jpg','images/malak-4.jpg'];
@@ -186,11 +229,7 @@ function pageFour(){
  const secretTitle=paragraph('🎀 الحروف السرية هتظهر هنا','small');
  const reveal=button('افتحي المفاجأة السرية 💖',()=>{
   if(!solved.every(Boolean))return;
-  playCelebration();
-  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('رسالة ليكي يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف! 🎉'));
-  const loveNote=paragraph('يمكن إحنا عرفنا بعض بعد يوم 8/12/2026، يعني مش من زمان أوي، بس في وقت صغير قدرتي تبقي شخص مهم عندي. حبيت وجودك وكلامنا واللحظات الحلوة اللي بدأت بينا، وبقيت مبسوط إنك بقيتي جزء من أيامي. أنا مش عايز أستعجل أي حاجة، بس حابب أقولك إن مشاعري ناحيتك حقيقية، وإن نفسي نفضل نعرف بعض أكتر ونعيش أيام أحلى سوا. كل سنة وإنتِ طيبة يا ملك، ويا رب أفضل أشوفك مبسوطة وضحكتك منورة دايمًا ❤️','small');
-  loveNote.style.cssText='white-space:pre-line;line-height:2;background:#ffffff20;border:1px solid #ffffff45;border-radius:18px;padding:16px;margin:14px 0;font-size:16px';
-  card.append(loveNote,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💗'}),heading('بحبك ❤️'),heading('كل سنة وإنتِ طيبة يا ملوكة 🎂'),paragraph('في ظرف صغير مستنيكي… جواه كلام من القلب 💌','small'),button('افتحي الظرف 💌',showLoveLetter));
  });
  reveal.disabled=true;reveal.style.opacity='.5';
  let current=0;

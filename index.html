@@ -211,7 +211,7 @@ function showLoveLetter(){
  replyBox.id='malakReplyText';replyBox.placeholder='اكتبي رسالتك هنا يا ملك…';replyBox.rows=5;
  replyBox.maxLength=1200;
  replyBox.style.cssText='display:block;width:100%;resize:vertical;min-height:125px;border:1px solid #ffffff88;border-radius:16px;background:#fff;color:#702849;padding:14px;font:16px Tahoma,Arial,sans-serif;line-height:1.8;outline:none;margin:12px 0;text-align:right';
- const replyStatus=paragraph('رسالتك هتتحفظ لما تضغطي إرسال.','small');replyStatus.id='malakReplyStatus';
+ const replyStatus=paragraph('رسالتك هتتفتح في واتساب بعد الضغط على إرسال.','small');replyStatus.id='malakReplyStatus';
  const sendReply=button('إرسال الرسالة 💌',()=>window.saveMalakReply&&window.saveMalakReply());
  sendReply.id='sendMalakReply';
  const replyPanel=document.createElement('section');
@@ -260,31 +260,30 @@ function showLoveLetter(){
  });
  const sendVoice=button('إرسال التسجيل 💌',async()=>{
   if(!voiceBlob){voiceStatus.textContent='اعملي تسجيل الأول، وبعدها اضغطي إرسال.';return;}
-  if(!window.saveMalakVoice){voiceStatus.textContent='خدمة الحفظ لم تبدأ بشكل صحيح. حدّثي الصفحة وجربي تاني.';return;}
-  sendVoice.disabled=true;sendVoice.textContent='جاري الإرسال…';
+  const extension=(voiceMime||'audio/webm').includes('mp4')?'m4a':'webm';
+  const audioFile=new File([voiceBlob],'Malak-voice.'+extension,{type:voiceMime||'audio/webm'});
   try{
-   const reader=new FileReader();
-   const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(voiceBlob)});
-   await window.saveMalakVoice(dataUrl,voiceMime);
-   voiceStatus.textContent='تم إرسال التسجيل وحفظه ❤️';
-   sendVoice.textContent='تم الإرسال ✓';recordVoice.disabled=true;
-  }catch(err){
-   console.error('Could not save voice reply:',err);
-   const message=String(err?.message||'');
-   if(message.includes('Recording is too large')){
-    voiceStatus.textContent='حجم التسجيل كبير على الحفظ الحالي. سجّلي مقطع أقصر وجربي تاني.';
-   }else if(err?.code==='permission-denied'){
-    voiceStatus.textContent='Firebase رفض الحفظ بسبب الصلاحيات. راجعي قواعد Firestore المنشورة.';
+   if(navigator.canShare&&navigator.canShare({files:[audioFile]})&&navigator.share){
+    await navigator.share({files:[audioFile],title:'تسجيل صوتي من ملك',text:'تسجيل صوتي من ملك ❤️'});
+    voiceStatus.textContent='اختاري واتساب ثم محادثة صاحب الموقع لإرسال التسجيل ❤️';
+    sendVoice.textContent='تم فتح المشاركة ✓';
+    recordVoice.disabled=true;
    }else{
-    voiceStatus.textContent='ما قدرناش نحفظ التسجيل بسبب مشكلة اتصال أو إعدادات. جرّبي تاني.';
+    const downloadUrl=URL.createObjectURL(audioFile);
+    const link=document.createElement('a');link.href=downloadUrl;link.download=audioFile.name;link.click();
+    setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
+    window.open('https://wa.me/201132885671?text='+encodeURIComponent('ده التسجيل الصوتي من ملك ❤️'),'_blank','noopener');
+    voiceStatus.textContent='اتحفظ التسجيل على جهازك. افتحي واتساب وأرفقي ملف Malak-voice لإرساله ❤️';
    }
-   sendVoice.disabled=false;sendVoice.textContent='إعادة الإرسال 💌';
+  }catch(err){
+   if(err?.name==='AbortError'){voiceStatus.textContent='تم إلغاء المشاركة. تقدري تجربي تاني.';}
+   else{console.error(err);voiceStatus.textContent='تعذرت المشاركة. جرّبي مرة تانية أو نزّلي التسجيل.';}
   }
  });
  recordVoice.style.cssText='flex:1;min-width:0;padding:13px 8px;font-size:15px;margin:8px 0;background:#ffe2ec;color:#702849';
  sendVoice.style.cssText='flex:1;min-width:0;padding:13px 8px;font-size:15px;margin:8px 0;background:#ff9fbd;color:#702849';
  voiceRow.append(recordVoice,sendVoice);
- voicePanel.append(voiceTitle,voiceStatus,voiceRow,voicePreview,paragraph('ملحوظة: التسجيل هيتبعت لصاحب الموقع بعد الضغط على إرسال.','small'));
+ voicePanel.append(voiceTitle,voiceStatus,voiceRow,voicePreview,paragraph('ملحوظة: اختاري واتساب ثم محادثة صاحب الموقع لإرسال التسجيل.','small'));
  voicePanel.lastChild.style.color='#8d315d';
  replyPanel.append(replyTitle,replyHelp,replyBox,sendReply,replyStatus);
  card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyPanel,voicePanel,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
@@ -386,20 +385,7 @@ function pageFour(){
 document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)playMelody();pageTwo()});
 </script>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, addDoc, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const firebaseConfig = {
- apiKey: "AIzaSyDcrwYhOGlHBoqIc-jTx-2psZdRE-FgMqw",
- authDomain: "malak-birthday-881cb.firebaseapp.com",
- projectId: "malak-birthday-881cb",
- storageBucket: "malak-birthday-881cb.firebasestorage.app",
- messagingSenderId: "223595024923",
- appId: "1:223595024923:web:03c7740f596e24a20e9ebe",
- measurementId: "G-PSFZHBVT19"
-};
-const app=initializeApp(firebaseConfig);
-const db=getFirestore(app);
+<script>
 window.saveMalakReply=async function(){
  const field=document.getElementById('malakReplyText');
  const status=document.getElementById('malakReplyStatus');
@@ -407,24 +393,10 @@ window.saveMalakReply=async function(){
  if(!field||!status||!send)return;
  const message=field.value.trim();
  if(!message){status.textContent='اكتبي رسالتك الأول ❤️';field.focus();return;}
- send.disabled=true;send.textContent='جاري الإرسال…';
- status.textContent='بنحاول نحفظ رسالتك بأمان…';
- try{
-  await addDoc(collection(db,'malakReplies'),{message,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+6*60*60*1000)});
-  status.textContent='وصلت رسالتك واتحفظت بنجاح ❤️ شكراً ليكي يا ملك';
-  field.disabled=true;send.textContent='تم إرسال رسالتك ✓';
- }catch(error){
-  console.error('Could not save reply:',error);
-  status.textContent='الإرسال متوقف بسبب إعدادات صلاحيات قاعدة البيانات. الرسالة لم تُحفظ؛ برجاء المحاولة لاحقاً.';
-  send.disabled=false;send.textContent='حاولي الإرسال تاني 💌';
- }
-};
-window.saveMalakVoice=async function(audioData,mimeType){
- if(typeof audioData!=='string'||!audioData.startsWith('data:audio/'))throw new Error('Invalid audio');
- if(audioData.length>900000)throw new Error('Recording is too large');
- await addDoc(collection(db,'malakReplies'),{
-  kind:'voice',audioData,mimeType:mimeType||'audio/webm',createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+6*60*60*1000)
- });
+ const whatsappUrl='https://wa.me/201132885671?text='+encodeURIComponent('رسالة من ملك ❤️\\n\\n'+message);
+ status.textContent='هنفتح واتساب والرسالة هتكون جاهزة؛ اضغطي إرسال داخل واتساب ❤️';
+ window.open(whatsappUrl,'_blank','noopener');
+ send.textContent='افتحنا واتساب ✓';
 };
 </script>
 

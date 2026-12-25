@@ -45,6 +45,12 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 .envelope-hint{font-size:14px;color:#ffe5ef}
 @keyframes loveGlow{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.045);filter:brightness(1.2)}}
 @media(max-width:380px){.envelope{height:150px}.envelope-note{height:120px}}
+textarea#malakReplyText{box-shadow:inset 0 2px 8px #70284912;transition:border-color .2s,box-shadow .2s}
+textarea#malakReplyText:focus{border-color:#d65f91!important;box-shadow:0 0 0 4px #ff9fbd44;outline:none}
+textarea#malakReplyText::placeholder{color:#b27a94}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 
 </style>
 </head>
@@ -221,80 +227,12 @@ function showLoveLetter(){
  replyTitle.style.color='#8d315d';replyTitle.style.fontSize='clamp(22px,5vw,30px)';
  replyHelp.style.color='#8d315d';replyStatus.style.color='#8d315d';
 
- const voicePanel=document.createElement('section');
- voicePanel.style.cssText='display:block;width:100%;margin:18px 0;padding:18px 14px;border:2px solid #ffd1df;border-radius:22px;background:#fff1f7;color:#702849;box-shadow:0 8px 28px #260b2433';
- const voiceTitle=heading('رسالة صوتية ليا 🎙️');
- voiceTitle.style.color='#8d315d';voiceTitle.style.fontSize='clamp(22px,5vw,28px)';
- const voiceStatus=paragraph('اضغطي تسجيل، وبعد ما تخلصي اضغطي إيقاف، اسمعي التسجيل ثم إرسال.','small');
- voiceStatus.style.color='#8d315d';
- const voicePreview=document.createElement('audio');voicePreview.controls=true;voicePreview.style.cssText='display:none;width:100%;margin:12px 0';
- let voiceBlob=null,recorder=null,voiceChunks=[],recordLimit=null,activeStream=null,voiceMime='audio/webm';
- const voiceRow=document.createElement('div');voiceRow.style.cssText='display:flex;gap:10px;justify-content:center;align-items:stretch;width:100%';
- const recordVoice=button('🎙️ تسجيل',async()=>{
-  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
-  if(!window.isSecureContext){voiceStatus.textContent='لازم تفتحي الموقع من الرابط https عشان الميكروفون يشتغل.';return;}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){voiceStatus.textContent='التسجيل غير مدعوم في المتصفح الحالي. افتحي الرابط في Chrome المحدث.';return;}
-  try{
-   activeStream=await navigator.mediaDevices.getUserMedia({audio:true});
-   voiceChunks=[];voiceBlob=null;voicePreview.pause();voicePreview.removeAttribute('src');voicePreview.style.display='none';
-   const preferred=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
-   voiceMime=preferred.find(type=>MediaRecorder.isTypeSupported(type))||'';
-   recorder=voiceMime?new MediaRecorder(activeStream,{mimeType:voiceMime}):new MediaRecorder(activeStream);
-   voiceMime=recorder.mimeType||'audio/webm';
-   recorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
-   recorder.onerror=()=>{voiceStatus.textContent='حصلت مشكلة أثناء التسجيل. جرّبي مرة تانية.';activeStream?.getTracks().forEach(t=>t.stop());};
-   recorder.onstop=()=>{
-    clearTimeout(recordLimit);
-    voiceBlob=new Blob(voiceChunks,{type:voiceMime});
-    activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;
-    if(!voiceBlob.size){voiceStatus.textContent='التسجيل طلع فاضي. حاولي مرة تانية.';return;}
-    voicePreview.src=URL.createObjectURL(voiceBlob);voicePreview.style.display='block';
-    voiceStatus.textContent='التسجيل جاهز ❤️ اسمعيه قبل الإرسال.';
-    recordVoice.textContent='🎙️ تسجيل من جديد';
-   };
-   recorder.start();recordVoice.textContent='⏹️ إيقاف التسجيل';
-   voiceStatus.textContent='جاري التسجيل… هيتوقف تلقائيًا بعد ٢٠ ثانية.';
-   recordLimit=setTimeout(()=>{if(recorder?.state==='recording')recorder.stop()},20000);
-  }catch(err){
-   const reason=err?.name==='NotAllowedError'?'إذن الميكروفون مرفوض. اسمحي لـ Chrome باستخدام الميكروفون من إعدادات الموقع.':err?.name==='NotFoundError'?'مش لاقيين ميكروفون متاح على الجهاز.':'تعذر بدء التسجيل. افتحي الموقع في Chrome واسمحي باستخدام الميكروفون.';
-   voiceStatus.textContent=reason;
-  }
- });
- const sendVoice=button('إرسال التسجيل 💌',async()=>{
-  if(!voiceBlob){voiceStatus.textContent='اعملي تسجيل الأول، وبعدها اضغطي إرسال.';return;}
-  const mime=voiceMime||'audio/webm';
-  const extension=mime.includes('mp4')?'m4a':'webm';
-  const audioFile=new File([voiceBlob],'Malak-voice.'+extension,{type:mime,lastModified:Date.now()});
-  try{
-   const fileShareAllowed=!!navigator.share&&(!navigator.canShare||navigator.canShare({files:[audioFile]}));
-   if(fileShareAllowed){
-    await navigator.share({files:[audioFile]});
-    voiceStatus.textContent='لو ظهرت قائمة المشاركة، اختاري WhatsApp ثم محادثة صاحب الموقع واضغطي إرسال. ❤️';
-    sendVoice.textContent='تم فتح المشاركة ✓';
-   }else{
-    throw new Error('FILE_SHARE_UNAVAILABLE');
-   }
-  }catch(err){
-   if(err?.name==='AbortError'){
-    voiceStatus.textContent='المشاركة اتلغت. اضغطي إرسال التسجيل وجربي تاني.';
-    return;
-   }
-   console.warn('File sharing unavailable; using download fallback.',err);
-   const downloadUrl=URL.createObjectURL(audioFile);
-   const link=document.createElement('a');link.href=downloadUrl;link.download=audioFile.name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(downloadUrl),120000);
-   voiceStatus.textContent='نزّلنا ملف التسجيل باسم Malak-voice.'+extension+' على جهازك. افتحي واتساب وأرفقي الملف بنفسك في المحادثة ثم اضغطي إرسال.';
-   sendVoice.textContent='إعادة تنزيل التسجيل ⬇️';
-   window.location.href='https://wa.me/201132885671?text='+encodeURIComponent('ده التسجيل الصوتي من ملك ❤️ (مرفق ملف Malak-voice)');
-  }
- });
- recordVoice.style.cssText='flex:1;min-width:0;padding:13px 8px;font-size:15px;margin:8px 0;background:#ffe2ec;color:#702849';
- sendVoice.style.cssText='flex:1;min-width:0;padding:13px 8px;font-size:15px;margin:8px 0;background:#ff9fbd;color:#702849';
- voiceRow.append(recordVoice,sendVoice);
- voicePanel.append(voiceTitle,voiceStatus,voiceRow,voicePreview,paragraph('ملحوظة: اختاري واتساب ثم محادثة صاحب الموقع لإرسال التسجيل.','small'));
- voicePanel.lastChild.style.color='#8d315d';
- replyPanel.append(replyTitle,replyHelp,replyBox,sendReply,replyStatus);
- card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyPanel,voicePanel,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+ const replyCounter=paragraph('٠ / ١٢٠٠ حرف','small');
+ replyCounter.style.cssText='color:#9b5877;text-align:left;font-size:12px;margin:0 4px 10px';
+ replyBox.addEventListener('input',()=>{replyCounter.textContent=replyBox.value.length.toLocaleString('ar-EG')+' / ١٢٠٠ حرف';});
+ replyCounter.textContent=replyBox.value.length.toLocaleString('ar-EG')+' / ١٢٠٠ حرف';
+ replyPanel.append(replyTitle,replyHelp,replyBox,replyCounter,sendReply,replyStatus);
+ card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyPanel,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
 
 }
 function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}

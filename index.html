@@ -212,6 +212,7 @@ function pageFour(){
   const hint=button('💡 تلميح',()=>{feedback.textContent='💡 '+item.hint;hint.disabled=true;hint.style.opacity='.6'},'secondary');
   hint.style.cssText='padding:9px 15px;margin:8px 0 0;font-size:14px';
   const next=button(current===3?'خلصتي! افتحي المفاجأة 💖':'السؤال اللي بعده ➜',()=>{
+   if(current===3){reveal.click();return;}
    current++;showQuestion();
   });
   next.style.display='none';

@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;overflow-x:hidden;color:#fff;font-family:Tahoma,Arial,sans-serif;text-align:center;background:radial-gradient(circle at 15% 15%,#bd648d 0,transparent 35%),radial-gradient(circle at 85% 85%,#57203f 0,transparent 40%),linear-gradient(135deg,#35152e,#8d315d 55%,#d66d91)}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:28px 28px}
-.card{position:relative;z-index:2;width:min(100%,560px);padding:clamp(24px,6vw,42px) clamp(18px,5vw,34px);border:1px solid #ffffff55;border-radius:30px;background:#ffffff19;box-shadow:0 22px 70px #1c071b66;backdrop-filter:blur(12px);animation:appear .7s ease both}
+.card{position:relative;z-index:2;width:min(100%,720px);padding:clamp(24px,6vw,42px) clamp(18px,5vw,34px);border:1px solid #ffffff55;border-radius:30px;background:#ffffff19;box-shadow:0 22px 70px #1c071b66;backdrop-filter:blur(12px);animation:appear .7s ease both}
 h1{margin:8px 0 18px;color:#ffe1eb;font-size:clamp(27px,6vw,39px);text-shadow:0 3px 20px #ff9fca66}
 p{font-size:clamp(16px,3.8vw,19px);line-height:2;margin:12px 0;color:#fff8fb}
 .small{font-size:14px;color:#ffdfeb}
@@ -19,7 +19,7 @@ button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 .secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff66}
 .big-heart{font-size:68px;display:block;filter:drop-shadow(0 8px 18px #ffb2d5)}
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px auto;width:min(100%,420px)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,20px);margin:26px auto;width:min(100%,560px);padding:8px}.photo{aspect-ratio:1/1;min-width:0;overflow:hidden;border-radius:22px;border:2px solid #ffffff99;background:linear-gradient(145deg,#ffd7e5aa,#9e416e99);display:grid;place-items:center;font-size:34px;box-shadow:0 10px 28px #260b2444}.photo .slot-label{font-size:13px;color:#fff;margin-top:8px}.gallery-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;cursor:zoom-in;transition:transform .25s,filter .25s}
 .photo{aspect-ratio:4/5;min-width:0;overflow:hidden;border-radius:20px;border:1px solid #ffffff88;background:linear-gradient(145deg,#ffd7e5aa,#9e416e99);display:grid;place-items:center;font-size:34px;box-shadow:inset 0 0 25px #ffffff20}
 .photo span{font-size:12px;display:block;margin-top:4px;color:#fff}
 .gallery-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;cursor:zoom-in;transition:transform .25s,filter .25s}
@@ -124,7 +124,7 @@ photos.forEach((src,i)=>{
   img.onerror=()=>{d.textContent='💗';d.title='مكان للصورة الأولى'};
   d.append(img);
  }else{
-  d.textContent=['🌸','✨','💐'][i-1];d.title='مكان لصورة إضافية — ارفعي الصورة في مجلد images';
+  const placeholder=document.createElement('div');placeholder.innerHTML=['🌸','✨','💐'][i-1]+'<span class="slot-label">الصورة '+(i+1)+'</span>';d.append(placeholder);d.title='مكان جاهز للصورة '+(i+1);
  }
  gallery.appendChild(d);
 });

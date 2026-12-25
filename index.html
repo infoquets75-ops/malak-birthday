@@ -269,7 +269,15 @@ function showLoveLetter(){
    voiceStatus.textContent='تم إرسال التسجيل وحفظه ❤️';
    sendVoice.textContent='تم الإرسال ✓';recordVoice.disabled=true;
   }catch(err){
-   voiceStatus.textContent='التسجيل لم يُحفظ بسبب صلاحيات Firebase. لازم تتظبط قواعد قاعدة البيانات أولًا.';
+   console.error('Could not save voice reply:',err);
+   const message=String(err?.message||'');
+   if(message.includes('Recording is too large')){
+    voiceStatus.textContent='حجم التسجيل كبير على الحفظ الحالي. سجّلي مقطع أقصر وجربي تاني.';
+   }else if(err?.code==='permission-denied'){
+    voiceStatus.textContent='Firebase رفض الحفظ بسبب الصلاحيات. راجعي قواعد Firestore المنشورة.';
+   }else{
+    voiceStatus.textContent='ما قدرناش نحفظ التسجيل بسبب مشكلة اتصال أو إعدادات. جرّبي تاني.';
+   }
    sendVoice.disabled=false;sendVoice.textContent='إعادة الإرسال 💌';
   }
  });

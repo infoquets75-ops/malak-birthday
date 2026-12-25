@@ -162,40 +162,43 @@ function stopMelody(){
  musicControl.textContent='🎵 شغّلي الموسيقى';
 }
 function playRomanticMusic(){
- stopMelody();
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)return;
- audioCtx=new AC();audioCtx.resume();musicOn=true;
- musicControl.style.display='block';musicControl.textContent='إيقاف الموسيقى الرومانسية 🔇';
- const ctx=audioCtx,master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination);
- // لحن بيانو أصلي هادئ ومتكرر، من غير اقتباس أغنية معروفة.
- const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
- let phraseIndex=0;
- function playPhrase(){
-  if(!musicOn||audioCtx!==ctx)return;
-  const t=ctx.currentTime+.08, chord=chords[phraseIndex%chords.length];
-  chord.forEach((freq,i)=>{
+  stopMelody();
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  audioCtx=new AC();audioCtx.resume();musicOn=true;
+  musicControl.style.display='block';musicControl.textContent='إيقاف الموسيقى الرومانسية 🔇';
+  const ctx=audioCtx,master=ctx.createGain();
+  master.gain.setValueAtTime(.0001,ctx.currentTime);
+  master.gain.linearRampToValueAtTime(.19,ctx.currentTime+2.2);
+  master.connect(ctx.destination);
+  // مقطوعة بيانو أصلية أدفأ: تآلفات ممتدة وأربيجيو هادئ مع نغمات لحنية.
+  const progressions=[
+   {bass:130.81,notes:[261.63,329.63,392.00,493.88],melody:[523.25,587.33,659.25,587.33,523.25,493.88,440.00,392.00]},
+   {bass:110.00,notes:[220.00,261.63,329.63,392.00],melody:[493.88,523.25,587.33,659.25,587.33,523.25,493.88,440.00]},
+   {bass:87.31,notes:[174.61,220.00,261.63,329.63],melody:[440.00,493.88,523.25,587.33,659.25,587.33,523.25,493.88]},
+   {bass:98.00,notes:[196.00,246.94,293.66,392.00],melody:[392.00,440.00,493.88,523.25,587.33,523.25,493.88,440.00]}
+  ];
+  let phraseIndex=0;
+  function tone(freq,when,duration,volume,type='sine'){
    const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
-   osc.type='sine';osc.frequency.value=freq;
-   filter.type='lowpass';filter.frequency.value=1250;
-   const when=t+i*.16;
+   osc.type=type;osc.frequency.setValueAtTime(freq,when);
+   filter.type='lowpass';filter.frequency.value=type==='triangle'?2200:1400;
    gain.gain.setValueAtTime(.0001,when);
-   gain.gain.linearRampToValueAtTime(.075,when+.35);
-   gain.gain.exponentialRampToValueAtTime(.0001,when+2.7);
-   osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+2.8);
-  });
-  const top=[523.25,493.88,440.00,392.00,440.00,493.88,587.33,523.25];
-  top.forEach((freq,i)=>{
-   const when=t+i*.42,osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='triangle';osc.frequency.value=freq;
-   gain.gain.setValueAtTime(.0001,when);
-   gain.gain.linearRampToValueAtTime(.045,when+.12);
-   gain.gain.exponentialRampToValueAtTime(.0001,when+.72);
-   osc.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+.75);
-  });
-  phraseIndex++;
- }
- playPhrase();melodyTimer=setInterval(playPhrase,3600);
+   gain.gain.exponentialRampToValueAtTime(volume,when+.035);
+   gain.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*.42),when+duration*.55);
+   gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+   osc.connect(filter);filter.connect(gain);gain.connect(master);
+   osc.start(when);osc.stop(when+duration+.03);
+  }
+  function playPhrase(){
+   if(!musicOn||audioCtx!==ctx)return;
+   const p=progressions[phraseIndex%progressions.length],t=ctx.currentTime+.08;
+   tone(p.bass,t,3.3,.035,'sine');
+   p.notes.forEach((n,i)=>tone(n,t+i*.48,2.35,.027,'triangle'));
+   p.melody.forEach((n,i)=>tone(n,t+i*.42,1.05,i%3===0?.052:.038,'sine'));
+   phraseIndex++;
+  }
+  playPhrase();melodyTimer=setInterval(playPhrase,3550);
 }
 function showLoveLetter(){
  playRomanticMusic();

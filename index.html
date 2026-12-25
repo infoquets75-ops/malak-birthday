@@ -176,14 +176,14 @@ const crossword=[
 ];
 function pageFour(){
  card.replaceChildren();
- card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('تحدّي ملك المرح!'),paragraph('٤ أسئلة خفيفة، وكل إجابة صح هتديكي نجمة وحرف من الرسالة السرية ✨'));
+ card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🧩'}),heading('تحدّي ملك المرح!'),paragraph('٤ أسئلة سهلة، سؤال ورا سؤال… وكل إجابة صح هتقرّبك من المفاجأة 🎀'));
  const progress=paragraph('⭐ ٠ من ٤','small');progress.className='game-progress';
  const track=document.createElement('div');track.style.cssText='height:10px;border-radius:20px;background:#ffffff30;overflow:hidden;margin:8px 0 18px';
  const fill=document.createElement('div');fill.style.cssText='height:100%;width:0;background:linear-gradient(90deg,#ffe2ec,#ff9fbd);border-radius:20px;transition:width .35s';track.append(fill);
  const area=document.createElement('div');area.className='puzzle';
  const solved=new Array(crossword.length).fill(false);
  const letters=document.createElement('div');letters.className='game-letters';
- const secretTitle=paragraph('🎀 اجمعي الحروف عشان تعرفي السر','small');
+ const secretTitle=paragraph('🎀 الحروف السرية هتظهر هنا','small');
  const reveal=button('افتحي المفاجأة السرية 💖',()=>{
   if(!solved.every(Boolean))return;
   playCelebration();
@@ -192,39 +192,50 @@ function pageFour(){
   loveNote.style.cssText='white-space:pre-line;line-height:2;background:#ffffff20;border:1px solid #ffffff45;border-radius:18px;padding:16px;margin:14px 0;font-size:16px';
   card.append(loveNote,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
  });
- reveal.disabled=true;reveal.style.opacity='.55';
- function refresh(){
+ reveal.disabled=true;reveal.style.opacity='.5';
+ let current=0;
+ function refreshLetters(){
   const count=solved.filter(Boolean).length;
   progress.textContent='⭐ '+count+' من ٤ أسئلة';
   fill.style.width=(count/4*100)+'%';
   letters.replaceChildren();
   crossword.forEach((item,i)=>{const cell=document.createElement('span');cell.className='letter';cell.textContent=solved[i]?item.letter:'؟';letters.append(cell)});
-  if(count===4){reveal.disabled=false;reveal.style.opacity='1';}
+  if(count===4){reveal.disabled=false;reveal.style.opacity='1';secretTitle.textContent='🎉 جمعتي كل الحروف! افتحي المفاجأة';}
  }
- crossword.forEach((item,i)=>{
+ function showQuestion(){
+  area.replaceChildren();
+  const item=crossword[current];
   const box=document.createElement('div');box.className='clue';
-  const title=document.createElement('strong');title.textContent=(i+1)+'. '+item.q;
+  const title=document.createElement('strong');title.textContent='السؤال '+(current+1)+' من ٤: '+item.q;
   const options=document.createElement('div');options.className='game-options';
-  const help=button('💡 تلميح',()=>{feedback.textContent='💡 '+item.hint;help.disabled=true;help.style.opacity='.6'},'secondary');
-  help.style.cssText='padding:8px 14px;margin:0;font-size:14px';
-  const feedback=paragraph('اختاري إجابة واحدة 👇','small');
-  item.options.forEach(option=>{
+  const feedback=paragraph('اختاري الإجابة الصح 👇','small');
+  const hint=button('💡 تلميح',()=>{feedback.textContent='💡 '+item.hint;hint.disabled=true;hint.style.opacity='.6'},'secondary');
+  hint.style.cssText='padding:9px 15px;margin:8px 0 0;font-size:14px';
+  const next=button(current===3?'خلصتي! افتحي المفاجأة 💖':'السؤال اللي بعده ➜',()=>{
+   current++;showQuestion();
+  });
+  next.style.display='none';
+  const shuffled=[...item.options].sort(()=>Math.random()-.5);
+  shuffled.forEach(option=>{
    const choice=button(option,()=>{
-    if(solved[i])return;
+    if(solved[current])return;
     if(option===item.a){
-     solved[i]=true;feedback.textContent='إجابة صحيحة! نجمة وحرف جديد ليكي 🎉';choice.classList.remove('game-wrong');choice.classList.add('game-correct');choice.style.backgroundColor='#39c878';choice.style.color='#083d25';
-     [...options.children].forEach(b=>b.disabled=true);help.disabled=true;refresh();
+     solved[current]=true;
+     feedback.textContent=['برافو عليكي! إجابة صح ⭐','شطورة! كسبتي نجمة وحرف 💗','إجابة مظبوطة! كمّلي 🎉'][Math.floor(Math.random()*3)];
+     choice.classList.add('game-correct');choice.style.backgroundColor='#39c878';choice.style.color='#083d25';
+     [...options.children].forEach(b=>b.disabled=true);hint.disabled=true;next.style.display='inline-block';refreshLetters();
     }else{
-     feedback.textContent='ولا يهمك! جربي تاني، معاكي محاولات براحتك 😊';
+     feedback.textContent='قريبة! جرّبي اختيار تاني 😊';
      choice.classList.add('game-wrong');choice.style.backgroundColor='#ef6478';choice.style.color='#fff';choice.disabled=true;
     }
    },'game-option');
    options.append(choice);
   });
-  box.append(title,options,help,feedback);area.append(box);
- });
- refresh();
+  box.append(title,options,hint,feedback,next);area.append(box);
+ }
+ refreshLetters();
  card.append(progress,track,area,secretTitle,letters,reveal,button('ارجعي للصور 📸',pageThree,'secondary'));
+ showQuestion();
 }
 document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)playMelody();pageTwo()});
 </script>

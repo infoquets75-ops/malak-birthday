@@ -19,8 +19,8 @@ button:active{transform:scale(.96)}
 button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 .secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff66}
 .big-heart{font-size:68px;display:block;filter:drop-shadow(0 8px 18px #ffb2d5)}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
-.photo{aspect-ratio:1;border-radius:18px;border:1px solid #ffffff88;background:linear-gradient(145deg,#ffd7e5aa,#9e416e99);display:grid;place-items:center;font-size:34px;box-shadow:inset 0 0 25px #ffffff20}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px auto;width:min(100%,420px)}
+.photo{aspect-ratio:4/5;min-width:0;overflow:hidden;border-radius:20px;border:1px solid #ffffff88;background:linear-gradient(145deg,#ffd7e5aa,#9e416e99);display:grid;place-items:center;font-size:34px;box-shadow:inset 0 0 25px #ffffff20}
 .photo span{font-size:12px;display:block;margin-top:4px;color:#fff}
 .gallery-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;cursor:zoom-in;transition:transform .25s,filter .25s}
 .gallery-photo:hover{transform:scale(1.035);filter:brightness(1.06)}
@@ -51,7 +51,7 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 <script>
 const card=document.getElementById('card');
 let musicOn=false, audioCtx=null, melodyTimer=null, melodyIndex=0;
-const musicControl=document.createElement('button');musicControl.id='musicBtn';musicControl.className='secondary';musicControl.textContent='🎵 شغّلي الموسيقى';musicControl.style.cssText='position:fixed;z-index:10;bottom:12px;left:12px;margin:0;padding:10px 15px;font-size:14px;display:none';document.body.appendChild(musicControl);
+const musicControl=document.createElement('button');musicControl.id='musicBtn';musicControl.className='secondary';musicControl.textContent='🎵 شغّلي الموسيقى';musicControl.style.cssText='position:fixed;z-index:10;bottom:12px;left:12px;margin:0;padding:10px 15px;font-size:14px;display:block';document.body.appendChild(musicControl);
 musicControl.addEventListener('click',playMelody);
 function button(label,fn,cls=''){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',fn);return b}
 function paragraph(txt,cls=''){const p=document.createElement('p');p.textContent=txt;if(cls)p.className=cls;return p}
@@ -111,12 +111,24 @@ function stopMelody(){
 }
 function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}
 function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'),paragraph('ونفسي في يوم نبص لصورنا ونفتكر كل لحظة حلوة عشناها، ونضحك على تفاصيل صغيرة محدش غيرنا فاهمها. والأجمل إن لسه قدامنا ذكريات كتير نعملها سوا ❤️'));const gallery=document.createElement('div');gallery.className='gallery';
-const photos=['images/malak-1.jpg','images/malak-2.jpg','images/malak-3.jpg','images/malak-4.jpg','images/malak-5.jpg','images/malak-6.jpg'];
+const photos=['images/malak-1.jpg','images/malak-2.jpg','images/malak-3.jpg','images/malak-4.jpg'];
 const lightbox=document.createElement('div');lightbox.className='lightbox';lightbox.setAttribute('role','dialog');lightbox.setAttribute('aria-modal','true');lightbox.setAttribute('aria-label','عرض الصورة بحجم أكبر');
 const enlarged=document.createElement('img');enlarged.alt='صورة من ذكريات ملك';const closeLightbox=button('إغلاق ✕',()=>lightbox.classList.remove('open'),'secondary');lightbox.append(enlarged,closeLightbox);document.body.append(lightbox);
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lightbox.classList.remove('open')});
-photos.forEach((src,i)=>{const d=document.createElement('div');d.className='photo';if(i===0){const img=document.createElement('img');img.className='gallery-photo';img.src=src;img.alt='ذكرى جميلة لملك';img.loading='lazy';img.addEventListener('click',()=>{enlarged.src=src;lightbox.classList.add('open')});img.onerror=()=>{d.textContent='💗';d.title='الصورة هتظهر هنا بعد رفعها'};d.append(img)}else{d.textContent=['🌸','✨','🦋','💐','💗'][i-1];d.title='مكان لصورة من ذكرياتنا القادمة'}gallery.appendChild(d)});card.append(gallery,paragraph('نفسي الصور دي تبقى بداية حكاية مليانة لحظات حلوة… ولسه أجمل صورنا وذكرياتنا قدامنا بإذن الله ❤️','small'),button('شغّلي لحن المفاجأة 🎵',playMelody),button('لسه في سر أخير… 🤫',pageFour),button('ابدئي من الأول ↺',restart,'secondary'))}
+photos.forEach((src,i)=>{
+ const d=document.createElement('div');d.className='photo';
+ if(i===0){
+  const img=document.createElement('img');img.className='gallery-photo';img.src=src;img.alt='ذكرى جميلة لملك';img.loading='lazy';
+  img.addEventListener('click',()=>{enlarged.src=src;lightbox.classList.add('open')});
+  img.onerror=()=>{d.textContent='💗';d.title='مكان للصورة الأولى'};
+  d.append(img);
+ }else{
+  d.textContent=['🌸','✨','💐'][i-1];d.title='مكان لصورة إضافية — ارفعي الصورة في مجلد images';
+ }
+ gallery.appendChild(d);
+});
+card.append(gallery,paragraph('نفسي الصور دي تبقى بداية حكاية مليانة لحظات حلوة… ولسه أجمل صورنا وذكرياتنا قدامنا بإذن الله ❤️','small'),button('شغّلي لحن المفاجأة 🎵',playMelody),button('لسه في سر أخير… 🤫',pageFour),button('ابدئي من الأول ↺',restart,'secondary'))}
 function restart(){stopMelody();location.reload()}
 
 

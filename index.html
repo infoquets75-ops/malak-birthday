@@ -187,7 +187,10 @@ function pageFour(){
  const reveal=button('افتحي المفاجأة السرية 💖',()=>{
   if(!solved.every(Boolean))return;
   playCelebration();
-  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('بحبك يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف!'),paragraph('كل سنة وإنتِ طيبة، ويا رب أيامك كلها فرحة وضحك ومفاجآت حلوة 🌷'),button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💖'}),heading('رسالة ليكي يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف! 🎉'));
+  const loveNote=paragraph('يمكن إحنا عرفنا بعض بعد يوم 8/12/2026، يعني مش من زمان أوي، بس في وقت صغير قدرتي تبقي شخص مهم عندي. حبيت وجودك وكلامنا واللحظات الحلوة اللي بدأت بينا، وبقيت مبسوط إنك بقيتي جزء من أيامي. أنا مش عايز أستعجل أي حاجة، بس حابب أقولك إن مشاعري ناحيتك حقيقية، وإن نفسي نفضل نعرف بعض أكتر ونعيش أيام أحلى سوا. كل سنة وإنتِ طيبة يا ملك، ويا رب أفضل أشوفك مبسوطة وضحكتك منورة دايمًا ❤️','small');
+  loveNote.style.cssText='white-space:pre-line;line-height:2;background:#ffffff20;border:1px solid #ffffff45;border-radius:18px;padding:16px;margin:14px 0;font-size:16px';
+  card.append(loveNote,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
  });
  reveal.disabled=true;reveal.style.opacity='.55';
  function refresh(){

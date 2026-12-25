@@ -205,7 +205,16 @@ function showLoveLetter(){
  card.replaceChildren(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'💌'}),heading('رسالة ليكي يا ملك ❤️'),paragraph('كسبتي التحدّي وجمعتي كل الحروف! 🎉'));
  const loveNote=paragraph('يمكن إحنا عرفنا بعض بعد يوم 8/12/2026، يعني مش من زمان أوي، بس في وقت صغير قدرتي تبقي شخص مهم عندي. حبيت وجودك وكلامنا واللحظات الحلوة اللي بدأت بينا، وبقيت مبسوط إنك بقيتي جزء من أيامي. أنا مش عايز أستعجل أي حاجة، بس حابب أقولك إن مشاعري ناحيتك حقيقية، وإن نفسي نفضل نعرف بعض أكتر ونعيش أيام أحلى سوا. كل سنة وإنتِ طيبة يا ملك، ويا رب أفضل أشوفك مبسوطة وضحكتك منورة دايمًا ❤️','small');
  loveNote.style.cssText='white-space:pre-line;line-height:2;background:#ffffff20;border:1px solid #ffffff45;border-radius:18px;padding:16px;margin:14px 0;font-size:16px';
- card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
+ const replyTitle=heading('دلوقتي دورك تكتبيلي رسالة ❤️');
+ const replyHelp=paragraph('بعد ما تخلصي قراءة، اكتبيلي ردك هنا واضغطي إرسال 💌','small');
+ const replyBox=document.createElement('textarea');
+ replyBox.id='malakReplyText';replyBox.placeholder='اكتبي رسالتك هنا يا ملك…';replyBox.rows=5;
+ replyBox.maxLength=1200;
+ replyBox.style.cssText='display:block;width:100%;resize:vertical;min-height:125px;border:1px solid #ffffff88;border-radius:16px;background:#fff;color:#702849;padding:14px;font:16px Tahoma,Arial,sans-serif;line-height:1.8;outline:none;margin:12px 0;text-align:right';
+ const replyStatus=paragraph('رسالتك هتتحفظ لما تضغطي إرسال.','small');replyStatus.id='malakReplyStatus';
+ const sendReply=button('إرسال الرسالة 💌',()=>window.saveMalakReply&&window.saveMalakReply());
+ sendReply.id='sendMalakReply';
+ card.append(loveNote,paragraph('خدي وقتك في القراءة… والموسيقى هتفضل شغالة معاكي 💗','small'),button('إيقاف الموسيقى 🔇',stopMelody,'secondary'),replyTitle,replyHelp,replyBox,sendReply,replyStatus,button('العبي تاني 🎮',pageFour,'secondary'),button('ارجعي للصور 📸',pageThree,'secondary'));
 }
 function pageTwo(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🌷'}),heading('كل سنة وإنتِ طيبة يا ملك'),paragraph('يا رب سنتك الجديدة تكون أخف وأجمل، ومليانة ضحك ونجاحات وحاجات بتحبيها.'),paragraph('خليكي دايمًا فاكرة إنك تستاهلي كل حاجة حلوة في الدنيا 💗'),paragraph('ودي شوية قلوب وورود مخصوص عشانك: 💐🌸💝'));card.append(button('كمّلي المفاجأة ✨',pageThree),button('شغّلي لحن المفاجأة 🎵',playMelody,'secondary'))}
 function pageThree(){card.replaceChildren();card.append(Object.assign(document.createElement('span'),{className:'big-heart',textContent:'🎂'}),heading('Happy Birthday Malak!'),paragraph('أتمنى كل أمنية في قلبك تلاقي طريقها ليكي، وكل يوم جديد يجيبلك سبب تبتسمي عشانه.'),paragraph('إنتِ جميلة بروحك وضحكتك… وعقبال سنين كتير كلها حب وفرحة ❤️'),paragraph('ونفسي في يوم نبص لصورنا ونفتكر كل لحظة حلوة عشناها، ونضحك على تفاصيل صغيرة محدش غيرنا فاهمها. والأجمل إن لسه قدامنا ذكريات كتير نعملها سوا ❤️'));const gallery=document.createElement('div');gallery.className='gallery';
@@ -302,5 +311,41 @@ function pageFour(){
 }
 document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)playMelody();pageTwo()});
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig = {
+ apiKey: "AIzaSyDcrwYhOGlHBoqIc-jTx-2psZdRE-FgMqw",
+ authDomain: "malak-birthday-881cb.firebaseapp.com",
+ projectId: "malak-birthday-881cb",
+ storageBucket: "malak-birthday-881cb.firebasestorage.app",
+ messagingSenderId: "223595024923",
+ appId: "1:223595024923:web:03c7740f596e24a20e9ebe",
+ measurementId: "G-PSFZHBVT19"
+};
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+window.saveMalakReply=async function(){
+ const field=document.getElementById('malakReplyText');
+ const status=document.getElementById('malakReplyStatus');
+ const send=document.getElementById('sendMalakReply');
+ if(!field||!status||!send)return;
+ const message=field.value.trim();
+ if(!message){status.textContent='اكتبي رسالتك الأول ❤️';field.focus();return;}
+ send.disabled=true;send.textContent='جاري الإرسال…';
+ status.textContent='بنحاول نحفظ رسالتك بأمان…';
+ try{
+  await addDoc(collection(db,'malakReplies'),{message,createdAt:serverTimestamp()});
+  status.textContent='وصلت رسالتك واتحفظت بنجاح ❤️ شكراً ليكي يا ملك';
+  field.disabled=true;send.textContent='تم إرسال رسالتك ✓';
+ }catch(error){
+  console.error('Could not save reply:',error);
+  status.textContent='الإرسال متوقف بسبب إعدادات صلاحيات قاعدة البيانات. الرسالة لم تُحفظ؛ برجاء المحاولة لاحقاً.';
+  send.disabled=false;send.textContent='حاولي الإرسال تاني 💌';
+ }
+};
+</script>
+
 </body>
 </html>

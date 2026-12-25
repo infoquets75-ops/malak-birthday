@@ -388,7 +388,7 @@ document.getElementById('openGift').addEventListener('click',()=>{if(!musicOn)pl
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDcrwYhOGlHBoqIc-jTx-2psZdRE-FgMqw",
  authDomain: "malak-birthday-881cb.firebaseapp.com",
@@ -410,7 +410,7 @@ window.saveMalakReply=async function(){
  send.disabled=true;send.textContent='جاري الإرسال…';
  status.textContent='بنحاول نحفظ رسالتك بأمان…';
  try{
-  await addDoc(collection(db,'malakReplies'),{message,createdAt:serverTimestamp()});
+  await addDoc(collection(db,'malakReplies'),{message,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+6*60*60*1000)});
   status.textContent='وصلت رسالتك واتحفظت بنجاح ❤️ شكراً ليكي يا ملك';
   field.disabled=true;send.textContent='تم إرسال رسالتك ✓';
  }catch(error){
@@ -423,7 +423,7 @@ window.saveMalakVoice=async function(audioData,mimeType){
  if(typeof audioData!=='string'||!audioData.startsWith('data:audio/'))throw new Error('Invalid audio');
  if(audioData.length>900000)throw new Error('Recording is too large');
  await addDoc(collection(db,'malakReplies'),{
-  kind:'voice',audioData,mimeType:mimeType||'audio/webm',createdAt:serverTimestamp()
+  kind:'voice',audioData,mimeType:mimeType||'audio/webm',createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+6*60*60*1000)
  });
 };
 </script>
